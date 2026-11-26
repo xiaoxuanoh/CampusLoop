@@ -1,0 +1,202 @@
+# XEC campus map design
+
+## 1. Experience goal
+
+The map is the prototype’s distinctive visual feature: a semi-realistic architectural model of XEC that helps students discover places, activities, and safe public exchange points. It must not look like a basic embedded commercial map, but visual ambition must not compromise orientation, accessibility, or performance.
+
+All geometry and campus descriptions are illustrative until checked against appropriate official sources. No photorealism, detailed interiors, photogrammetry, exact indoor navigation, live positioning, or large crowds are in scope.
+
+## 2. Scene and art direction
+
+Use simplified three-dimensional building masses with recognisable relative positions, varied roof/facade forms where supported by references, and a coherent campus-scale composition. Materials may suggest concrete, glass, metal, water, and vegetation without expensive physically accurate simulation.
+
+Environmental detail should remain restrained:
+
+- Soft shadows and limited reflections on capable devices.
+- Slow water movement and gently moving trees.
+- A small number of non-interactive or minimally animated student figures.
+- Activity and pickup markers with clear visual priorities.
+- Building-window illumination at night.
+- Roads, pedestrian paths, bridges, gardens, river, and open spaces that aid orientation.
+
+Do not let animation obscure labels or imply real-time campus activity. Reduced-motion and lower-quality modes remove nonessential motion.
+
+## 3. Campus location inventory
+
+The planned inventory includes:
+
+| Group | Planned content | Information status |
+| --- | --- | --- |
+| Primary buildings | Buildings A–G | Relative layout, names, uses, departments, facilities, hours, and images require confirmation unless officially sourced. Building F use is explicitly unresolved. |
+| Additional/shared | Buildings H, J, M and important shared facilities where relevant | Exact functions and inclusion priority require confirmation. |
+| Residential | Dormitories 1–4 | Official names and exact entrance/reception landmarks require confirmation. |
+| Sports | Gym, stadium, outdoor sports areas | Names, positions, and opening information require confirmation. |
+| Landscape/circulation | River, roads, paths, bridges, gardens, open spaces | Illustrative geometry must be checked before being called recognisable or accurate. |
+| Activities | Example events attached to structured campus locations | Event data is fictional/prototype-only; locations still need confirmation. |
+| Pickup | Precise public points at Buildings A–G and Dormitories 1–4 | Approval and exact landmarks require confirmation. |
+
+The prompt’s example label “D Building — Library · AIAC · IoT” demonstrates label formatting only; those associations must not be presented as officially verified without a source.
+
+## 4. Camera and orientation
+
+### Controls
+
+- Drag to pan; wheel or controls to zoom on laptop.
+- Touch drag and pinch zoom on mobile.
+- Controlled rotation and camera tilt through explicit controls and supported gestures.
+- A persistent Reset view button restores the default target, bearing, tilt, and zoom.
+- Search selection may smoothly focus a location; reduced-motion mode focuses immediately.
+
+### Constraints
+
+- Restrict panning to a campus-centred bounding area with limited padding.
+- Set minimum/maximum zoom so users cannot enter geometry or lose the whole campus context.
+- Constrain tilt and rotation to useful ranges; avoid uncontrolled free-flight.
+- Keep the scene’s ground orientation understandable and preserve a reset route at all times.
+- Clamp focus transitions and prevent selected objects from moving off-screen unexpectedly.
+
+Stage 8 initial illustrative limits are: target X/Z bounded to ±8/±6 scene units, camera distance 18–58, polar angle 30°–73.5°, and azimuth ±60°. These are prototype controls chosen to keep the illustrative model oriented, not campus measurements. Retune them if confirmed geometry requires different framing.
+
+## 5. Labels and selection
+
+### Label behaviour
+
+- Important building/facility labels remain visible and readable during pan, zoom, rotation, tilt, and lighting changes.
+- Use an HTML overlay or equally accessible screen-facing approach with collision/priority rules; avoid tiny text baked into textures.
+- Scale within restrained limits and adjust foreground/background contrast for day/night.
+- Prioritise the selected location and major buildings when space is limited; do not allow overlapping marker/label clutter.
+- Labels need a text name, not colour or shape alone.
+
+Stage 9 uses one non-interactive HTML overlay outside the canvas. `LabelProjection` projects all fourteen building positions each frame and updates stable `data-location-id` elements directly, without per-frame React state or per-label React roots. Semantic results remain the accessible text alternative. This replaced an initial Drei `Html` approach that produced development StrictMode root-unmount warnings and missing labels.
+
+### Hover and selection
+
+- Hovering a selectable building on pointer devices highlights it and indicates interactivity.
+- Click/tap selects it and opens details; keyboard users select through a semantic location list/search result.
+- Selected, hovered, activity, and pickup states must be visually distinct without relying on colour alone.
+- Moving the pointer away clears hover but not the selected details.
+
+## 6. Location information
+
+On laptop, selecting a location opens a right-side panel while search and filters remain available. On mobile, the equivalent becomes a bottom sheet that does not trap users or permanently hide the map.
+
+Building/location content includes:
+
+1. Building letter and confirmed name.
+2. Confirmed departments and facilities.
+3. Photograph or illustration placeholder, with meaningful alternative text when informative.
+4. Opening hours only where known and sourced.
+5. Current example activities at that location.
+6. Associated approved public pickup location, if any.
+7. Navigate here button.
+8. More-detail option for the full location view.
+
+Unknown fields should be omitted or marked **Requires confirmation**, never filled with plausible inventions. Panel focus, Escape/close behaviour, and return focus must be keyboard accessible.
+
+## 7. Search, filters, activities, and navigation
+
+Search should match confirmed names, building letters, facilities, activities, and pickup points. Filters may include location type, activities, and pickup availability. A semantic results list provides an alternative to manipulating the scene.
+
+Activity markers may open activity details and connect back to the activity collection. Stage 12 uses semantic activity links in building information panels and shared activity names in Campus search; it does not add a separate 3D activity-marker layer. Activity cards link to the selected building, and panel links return to a focused `#activities?activity=…` card. Times, organisers, registration, and availability are fictional local examples, not live campus information.
+
+Navigate here produces a simulated guidance/route state, such as highlighting an illustrative outdoor path and identifying the destination. It must be labelled as a simulation. It does not use GPS, live location, exact indoor routing, accessibility-route certification, or official wayfinding data. The required fidelity of this simulation remains an open question.
+
+## 8. Pickup/drop-off mode
+
+A clearly labelled control, approximately **View pickup/drop-off locations**, toggles this mode.
+
+When active:
+
+- Ordinary building/environment detail becomes slightly less prominent through restrained dimming or marker suppression.
+- Approved pickup markers become the dominant interactive layer.
+- Markers cover Buildings A–G and Dormitories 1–4 after their exact points are confirmed.
+- Each point refers to a specific public landmark: for example, a main entrance, lobby, reception, or similarly visible public place.
+- Selecting a marker shows the precise public description and allows use in a simulated transaction.
+- A text list offers the same choices and details without requiring map interaction.
+
+A building-wide marker is not sufficient. Dormitory points must remain at public entrances or receptions. Never display room numbers, private residential locations, live user positions, or inferred movements. Example points cannot be called “approved” until the relevant approval/source is established; until then label them as illustrative candidates.
+
+Stage 10 implements eleven shared `illustrativeCandidate` records with scene positions derived from the building fixtures. Pickup mode dims ordinary buildings/labels, displays prominent 3D markers and projected text labels, and offers the same eleven choices semantically. Marker and text selection share one details panel. Eligible active transactions can accept a candidate and return to Messages, where the same entity appears in the location card and record.
+
+## 9. Real-time lighting and manual preview
+
+### Default behaviour
+
+The default is **Use local time**, based on the user device’s local time. The lighting model has four recognisable phases:
+
+- **Dawn:** cool, low-intensity ambient light and a low warm sun transition.
+- **Daytime:** brighter neutral sky/ambient light and clearer shadows within the active quality level.
+- **Golden hour/sunset:** warmer sky and sun, lower angle, softer atmospheric treatment.
+- **Night:** darker sky/ambient environment, illuminated windows, and high-contrast labels/markers.
+
+The approved prototype ranges are dawn 05:00–06:59, daytime 07:00–16:59, golden hour/sunset 17:00–18:59, and night 19:00–04:59. These fixed local-hour ranges are a demonstration decision, not official sunrise/sunset data; a more accurate solar model is unnecessary unless approved.
+
+Stage 11 implements these ranges in pure `getLightingPhase(Date)` logic. Campus rechecks local time every 60 seconds and on visibility changes, while manual preview state remains separate from the device clock. A scene-level environment controller varies sky/fog, ambient/hemisphere light, sun position/colour/intensity, and shadow intensity. Existing building glass materials provide warm emissive windows only at night, without adding window lights or draw calls. Labels switch to higher-contrast phase themes, and manual/local status is always stated in semantic HTML. Changes interpolate under ordinary motion and apply immediately under reduced motion.
+
+### Visual variables
+
+Time phase should affect sky colour, sun position and colour, ambient lighting, shadow intensity, window illumination, label contrast, and environmental atmosphere. Interface text and controls must meet contrast needs independently of scene brightness.
+
+### Demonstration control
+
+A manual preview selects any phase and makes the override state obvious. Returning to Use local time restores device-based behaviour. Changes should be gentle unless reduced motion is enabled, in which case they are immediate. Manual preview does not claim to represent actual campus weather or lighting.
+
+## 10. Responsive adaptation
+
+### Laptop first
+
+- The scene may occupy approximately 65–75% of the Campus view.
+- Search and filters remain visible.
+- Building information opens in a right-side panel.
+- Hover and click are available, alongside keyboard-accessible equivalents.
+- Quality can include moderate shadows and environmental detail within a measured frame budget.
+
+### Mobile
+
+- The map becomes nearly full-screen with essential controls kept reachable.
+- Information opens as a bottom sheet.
+- Tap replaces hover; drag and pinch are supported without blocking ordinary page navigation outside the map.
+- Reduce shadow resolution, reflections, vegetation/student animation, and marker density as needed.
+- Retain the same search, details, navigation simulation, and pickup-selection functionality.
+
+Stage 16 implements the mobile map as a near-full-screen, safe-area-aware canvas with `touch-action: none` so map gestures never scroll the page. Sheets are fixed bottom panels with a drag handle and overscroll containment, plus a short-landscape rule (`max-height: 30rem` with a coarse pointer) that keeps the sheet inside the viewport after rotation.
+
+## 11. Accessibility
+
+- Provide semantic search, filter, result-list, location-detail, activity, and pickup controls outside the canvas.
+- The canvas must have an accessible name and concise instructions; do not expose meaningless scene-graph nodes to screen readers.
+- All map tasks must be possible without drag, precise gestures, hover, colour discrimination, or animation.
+- Keyboard focus must be visible; panels/sheets need sensible focus placement and return.
+- Respect `prefers-reduced-motion`; stop nonessential water/tree/student animation and avoid sweeping camera transitions.
+- Maintain text/marker contrast through all lighting phases and supply text equivalents for statuses.
+- Do not communicate a simulated route as certified accessible wayfinding.
+
+## 12. Performance levels
+
+Quality selection should be automatic initially with a manual override if needed. It must not alter informational content.
+
+| Level | Intended use | Rendering approach |
+| --- | --- | --- |
+| High | Capable laptop | Moderate geometry, soft shadows, restrained reflections, full allowed environmental animation, smooth transitions. |
+| Balanced | Default laptop/tablet | Reduced shadow/reflection cost, controlled pixel ratio, simplified materials, fewer animated details. |
+| Low | Mobile/constrained devices | Lower pixel ratio, simplified geometry/materials, minimal or baked shadows, no expensive reflections, sparse static vegetation/figures. |
+| Non-3D fallback | Failure, preference, or accessibility need | Semantic searchable location list, static illustration if available, full details/activity/pickup actions. |
+
+Implementation should lazy-load the scene, dispose resources, reuse geometry/materials, limit draw calls and marker work, pause rendering when hidden where practical, and measure real interactions rather than assuming a device is fast. See `ARCHITECTURE.md` and `TEST_PLAN.md`.
+
+Stage 16 implements automatic selection through `useSceneQuality`: `low` when `(max-width: 48rem), (pointer: coarse)` matches, otherwise `balanced`, reacting to live media-query changes. The balanced preset caps device pixel ratio at 1.5 with 1024 px shadows, eight trees, and four student figures; the low preset caps it at 1 with shadows and figures removed, five trees, compact labels, and no antialiasing. Low quality and reduced motion switch the canvas to demand rendering. The `high` level remains a design option, not an implemented preset.
+
+## 13. Information requiring confirmation
+
+Before describing the scene as an accurate XEC representation, confirm:
+
+- Recognisable relative positions and footprint proportions for all included buildings.
+- Building names, uses, departments, facilities, and opening hours; especially Building F.
+- Whether/how H, J, M and shared facilities should be included.
+- Official Dormitory 1–4 names.
+- Gym, stadium, outdoor sports, river, roads, paths, bridges, gardens, and open-space layout.
+- Exact safe/public pickup landmarks and what “approved” means operationally.
+- Suitable photographs/illustrations and their usage permissions.
+- Required depth and accuracy of the simulated navigation path.
+
+Track these in `OPEN_QUESTIONS.md`, record official sources when obtained, and distinguish sourced facts from illustrative fixture content in local data.

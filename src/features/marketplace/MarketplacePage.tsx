@@ -1,0 +1,173 @@
+import { useEffect, useState } from 'react'
+import type { MarketplaceListing } from '../../types/marketplace'
+import { marketplaceCategories } from '../../types/marketplace'
+import { ListingCard } from './ListingCard'
+import { ListingDetail } from './ListingDetail'
+import { ListingForm } from './ListingForm'
+import { useMarketplace } from './marketplaceStore'
+
+type View =
+  | { name: 'browse' }
+  | { name: 'create' }
+  | { name: 'detail'; listingId: string }
+
+function requestedListingId() {
+  const [page, query] = window.location.hash.slice(1).split('?')
+  if (page !== 'market') return null
+  return new URLSearchParams(query ?? '').get('listing')
+}
+
+function initialView(): View {
+  const listingId = requestedListingId()
+  return listingId ? { name: 'detail', listingId } : { name: 'browse' }
+}
+
+export function MarketplacePage() {
+  const { listings } = useMarketplace()
+  const [view, setView] = useState<View>(initialView)
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const [savedOnly, setSavedOnly] = useState(false)
+  const { savedIds } = useMarketplace()
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const listingId = requestedListingId()
+      setView(listingId ? { name: 'detail', listingId } : { name: 'browse' })
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  const showBrowse = () => {
+    setView({ name: 'browse' })
+    window.history.replaceState(null, '', '#market')
+  }
+
+  const showDetail = (listingId: string) => {
+    setView({ name: 'detail', listingId })
+    window.history.replaceState(null, '', `#market?listing=${listingId}`)
+  }
+
+  if (view.name === 'create') {
+    return (
+      <ListingForm
+        onCancel={showBrowse}
+        onCreated={(listing) => showDetail(listing.id)}
+      />
+    )
+  }
+
+  if (view.name === 'detail') {
+    const listing = listings.find((item) => item.id === view.listingId)
+    if (listing) {
+      return <ListingDetail listing={listing} onBack={showBrowse} />
+    }
+  }
+
+  const query = search.trim().toLowerCase()
+  const filteredListings = listings.filter((listing) => {
+    const matchesQuery =
+      !query ||
+      `${listing.title} ${listing.description} ${listing.authorName}`
+        .toLowerCase()
+        .includes(query)
+    const matchesCategory = category === 'all' || listing.category === category
+    const matchesSaved = !savedOnly || savedIds.has(listing.id)
+    return matchesQuery && matchesCategory && matchesSaved && listing.status === 'active' && listing.moderationStatus !== 'removed'
+  })
+
+  const resetFilters = () => {
+    setSearch('')
+    setCategory('all')
+    setSavedOnly(false)
+  }
+
+  return (
+    <div className="marketplace-page">
+      <header className="market-heading">
+        <div>
+          <p className="eyebrow">XEC community exchange</p>
+          <h1>Campus marketplace</h1>
+          <p>
+            Browse example items, requests, tutoring, and original learning
+            resources. No real payments are processed.
+          </p>
+        </div>
+        <button className="primary-action" type="button" onClick={() => setView({ name: 'create' })}>
+          Create a post
+        </button>
+      </header>
+
+      <section className="market-rules" aria-label="Marketplace rules summary">
+        <strong>Learn and exchange safely.</strong>
+        <span>
+          Tutoring is separate from services; no assessed-work completion,
+          cheating, or unauthorised materials. Food and category policies remain
+          under confirmation.
+        </span>
+      </section>
+
+      <section className="market-filters" aria-label="Marketplace search and filters">
+        <div className="filter-search">
+          <label htmlFor="market-search">Search listings</label>
+          <input
+            id="market-search"
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search title, description, or member"
+          />
+        </div>
+        <div>
+          <label htmlFor="market-category">Category</label>
+          <select
+            id="market-category"
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+          >
+            <option value="all">All categories</option>
+            {marketplaceCategories.map((item) => (
+              <option key={item.id} value={item.id}>{item.label}</option>
+            ))}
+          </select>
+        </div>
+        <label className="saved-filter">
+          <input
+            type="checkbox"
+            checked={savedOnly}
+            onChange={(event) => setSavedOnly(event.target.checked)}
+          />
+          Saved only
+        </label>
+      </section>
+
+      <div className="market-results-heading">
+        <h2>Community posts</h2>
+        <p role="status">
+          {filteredListings.length} {filteredListings.length === 1 ? 'post' : 'posts'}
+        </p>
+      </div>
+
+      {filteredListings.length > 0 ? (
+        <div className="market-grid">
+          {filteredListings.map((listing: MarketplaceListing) => (
+            <ListingCard
+              key={listing.id}
+              listing={listing}
+              onOpen={showDetail}
+            />
+          ))}
+        </div>
+      ) : (
+        <section className="market-empty" aria-labelledby="empty-market-title">
+          <h2 id="empty-market-title">No posts match these filters</h2>
+          <p>Try a broader search or show all categories and saved posts.</p>
+          <button className="secondary-action" type="button" onClick={resetFilters}>
+            Reset filters
+          </button>
+        </section>
+      )}
+    </div>
+  )
+}

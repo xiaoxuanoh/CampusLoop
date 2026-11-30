@@ -1201,3 +1201,25 @@ User testing can proceed on the realistic map; feed participant findings back in
 ### Next action
 
 Owner re-review of the corrected map; then user testing can proceed.
+
+## 2026-12-01 (third round) — Ring overlap, Y-river through campus, scattered dorms
+
+### What changed
+
+- Ring diameter enlarged (13 → 17 scene units) so its band overlaps the closed/turning end of each college U; colleges were pulled inward onto the ring so they appear to sit on and cross it — the ring now reads as the connecting channel, per the owner's satellite close-up.
+- Water rerouted into a Y-shape: the west segment still separates the living quarters from campus, but a new branch now crosses the campus interior through the ring area (threading between the inner buildings and exiting northeast through the E/D corridor, with a road bridge over Taicang Avenue) while the main flow continues southeast past Block A.
+- Six living-quarters buildings scattered with varied rotations and spacing to mimic the satellite view instead of a regular grid; annotated numbering (3/4 north, 2/6 middle, 1/5 south) preserved.
+- Supporting tweaks: J Students Centre shifted slightly to clear the interior river branch, E moved a touch west so the river threads the E/D corridor, sports court and small track field repositioned along the water, G shifted to clear the new branches, dorm/pickup positions updated.
+
+### Decisions
+
+- Owner confirmed all three readings from the satellite close-up: colleges straddle the ring (atriums outward), the water is a Y crossing the interior, and dorms are scattered blocks; annotated numbering kept.
+
+### Tests and checks
+
+- `npm run lint` and `npm run build` pass.
+- Headless-Chrome passes (day + night + selection/route regression) on the production preview: no console errors, no "Learning Mall" text, 17 building labels, 14 pickup candidates; close-up crops verified the ring/college overlap, the interior river branch, and the dorm cluster.
+
+### Next action
+
+Owner re-review; then user testing.

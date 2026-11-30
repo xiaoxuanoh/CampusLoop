@@ -31,8 +31,8 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of Intelligent Manufacturing Ecosystem · School of Robotics · School of CHIPS · School of Languages · Canteen (Life of Hope, A-0001)',
     form: 'u',
-    rotation: facingOut(1, 10.9),
-    position: [1, 1.35, 10.9],
+    rotation: facingOut(0.9, 10.2),
+    position: [0.9, 1.35, 10.2],
     size: [5.6, 2.7, 4.6],
     colour: '#c9d4d0',
   }),
@@ -79,8 +79,8 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of Intelligent Finance and Business · EEH staff offices · Meaning Mart convenience store (E-1008) · Express station (E-1012)',
     form: 'u',
-    rotation: facingOut(-1, -10.8),
-    position: [-1, 1.35, -10.8],
+    rotation: facingOut(-2, -10.5),
+    position: [-2, 1.35, -10.5],
     size: [5.6, 2.7, 4.6],
     colour: '#ccd3c4',
   }),
@@ -106,8 +106,8 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of Cultural Technology',
     form: 'u',
-    rotation: facingOut(-9, 6.2),
-    position: [-9, 1.15, 6.2],
+    rotation: facingOut(-7, 6),
+    position: [-7, 1.15, 6],
     size: [5.2, 2.3, 4.4],
     colour: '#bfcbd3',
   }),
@@ -128,8 +128,8 @@ export const xecCampusLocations: CampusLocation[] = [
     shortLabel: 'J',
     kind: 'shared',
     units: 'Students Centre',
-    rotation: facingCentre(-3.5, 0.8),
-    position: [-3.5, 0.8, 0.8],
+    rotation: facingCentre(-4.6, -1.5),
+    position: [-4.6, 0.8, -1.5],
     size: [3.4, 1.6, 2.6],
     colour: '#c4cec7',
   }),
@@ -158,13 +158,15 @@ export const xecCampusLocations: CampusLocation[] = [
 ]
 
 const dormPositions: [number, number, number][] = [
-  [-17, 1.5, 6.5],
-  [-16.5, 1.5, 0.5],
-  [-17.5, 1.5, -4],
-  [-20, 1.5, -7],
-  [-20.5, 1.5, 8.5],
-  [-19.5, 1.5, 2.5],
+  [-17, 1.5, 4.5],
+  [-16.5, 1.5, -1],
+  [-17.5, 1.5, -6.5],
+  [-20, 1.5, -8.5],
+  [-21, 1.5, 6],
+  [-19.5, 1.5, 1.5],
 ]
+
+const dormRotations = [0.1, 0.2, 0.15, -0.1, -0.2, -0.15]
 
 export const xecDormitories: CampusLocation[] = [1, 2, 3, 4, 5, 6].map((number) =>
   location('unconfirmed', {
@@ -175,6 +177,7 @@ export const xecDormitories: CampusLocation[] = [1, 2, 3, 4, 5, 6].map((number) 
     units: 'Student living quarters · Official building names unconfirmed',
     statusNote: 'Numbering is common student usage; official names require confirmation',
     position: dormPositions[number - 1],
+    rotation: dormRotations[number - 1],
     size: [3.4, 3, 2.4],
     colour: '#d7cbbd',
   }),

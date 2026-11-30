@@ -48,6 +48,8 @@ The post-Stage-18 ring-layout rebuild (official guidebook layout: Learning Mall 
 
 An owner review round corrected four things against the guidebook entrance maps and Amap references: the college U-wings now open **outward** (matching the official maps), the "Learning Mall" name was removed entirely (the ring is unlabelled geometry, not a listed location), the water was redrawn as a continuous northwest→southeast river separating the living-quarters cluster (southwest bank, six buildings per the owner-annotated map) from campus (northeast bank, sports ground by the river, Block A at the southeast stretch), and the bridge now crosses at the cluster. A second headless-Chrome pass confirmed no "LM"/"Learning Mall" text remains, all 17 building labels render, and pickup mode still shows 14 candidates without console errors.
 
+A third owner review round refined the composition against a close-up satellite reference: the ring diameter was enlarged so its band overlaps the closed ends of the college U's (the ring reads as the connecting channel, with colleges appearing to sit on and cross it), the water was rerouted into a Y-shape whose branch crosses the campus interior through the ring area and exits northeast while the main flow continues southeast past Block A, and the six living-quarters buildings were scattered with varied rotations to mimic the satellite rather than a regular grid. A headless-Chrome pass (day/night, selection, simulated route, pickup mode) confirmed no console errors and no "Learning Mall" text.
+
 ## 5. Keyboard and screen-reader accessibility
 
 - Complete verification, listing/search, poll vote, deadline creation, report, and pickup selection using keyboard only.

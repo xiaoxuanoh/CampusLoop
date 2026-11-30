@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { Color, DoubleSide, ExtrudeGeometry, MathUtils, Path, Shape } from 'three'
+import { Color, DoubleSide, MathUtils } from 'three'
 import type { MeshStandardMaterial } from 'three'
 import type { CampusLocation } from '../../../types/campus'
 
@@ -45,18 +45,6 @@ function useWindowMaterial(
   return material
 }
 
-function useRingGeometry(outerDiameter: number, height: number, lowQuality: boolean) {
-  return useMemo(() => {
-    const outer = new Shape().absarc(0, 0, outerDiameter / 2, 0, Math.PI * 2, false)
-    const inner = new Shape().absarc(0, 0, outerDiameter / 2 - 2.2, 0, Math.PI * 2, true)
-    outer.holes.push(new Path(inner.getPoints(lowQuality ? 24 : 48)))
-    const geometry = new ExtrudeGeometry(outer, { depth: height, bevelEnabled: false, curveSegments: lowQuality ? 24 : 48 })
-    geometry.rotateX(-Math.PI / 2)
-    geometry.translate(0, height / 2, 0)
-    return geometry
-  }, [outerDiameter, height, lowQuality])
-}
-
 export function Building({
   location,
   dimmed,
@@ -74,7 +62,6 @@ export function Building({
   const glassHeight = Math.max(0.5, height * 0.45)
   const highlighted = hovered || selected
   const form = location.form ?? 'box'
-  const ringGeometry = useRingGeometry(width, height, lowQuality)
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     if (dimmed) return
@@ -140,15 +127,9 @@ export function Building({
   return (
     <group
       position={location.position}
-      rotation={form === 'ring' || form === 'cylinder' ? undefined : [0, location.rotation ?? 0, 0]}
+      rotation={form === 'cylinder' ? undefined : [0, location.rotation ?? 0, 0]}
       {...hoverHandlers}
     >
-      {form === 'ring' && (
-        <mesh geometry={ringGeometry} castShadow={!lowQuality} receiveShadow={!lowQuality}>
-          {bodyMaterial}
-        </mesh>
-      )}
-
       {form === 'cylinder' && (
         <>
           <mesh castShadow={!lowQuality} receiveShadow={!lowQuality}>

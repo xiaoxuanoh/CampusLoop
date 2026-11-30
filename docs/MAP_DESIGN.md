@@ -27,7 +27,9 @@ Do not let animation obscure labels or imply real-time campus activity. Reduced-
 
 ### Confirmed layout (official guidebook, 2023)
 
-The campus core is a large circular **Learning Mall ring** with U-shaped college buildings arranged around it, matching the HPP Architects "horseshoe ring" design. Inside the ring are the Administrative Services Centre (round drum, **H**, east) and the Students Centre (**J**, west) around a central water garden. North of the ring are the Multifunctional Hall (**M**) and, in the NW corner, the indoor stadium (**S**) with outdoor courts and a sports ground along the west edge. The main gate is at the south (**A**). Student living quarters are a separate block **west across the canal**, numbered 1–6 in common student usage (official names unconfirmed), reached by a bridge.
+The campus core is a large circular **Learning Mall ring** with U-shaped college buildings arranged around it, matching the HPP Architects "horseshoe ring" design. The colleges' U-shaped atriums open **outward** (away from the ring), as shown in the official guidebook maps. Inside the ring are the Administrative Services Centre (round drum, **H**, east) and the Students Centre (**J**, west) around a central water garden. North of the ring are the Multifunctional Hall (**M**) and, in the NW corner, the indoor stadium (**S**) with outdoor courts and a sports ground on the river side. The main gate is at the south (**A**), where the river passes on its way southeast. Student living quarters are a separate cluster **southwest across the river**, numbered 1–6 in common student usage (official names unconfirmed), reached by a bridge.
+
+The ring is unlabelled scene geometry, not a named location: fixtures use only officially lettered buildings so no unofficial name (e.g. "LM") is implied.
 
 Reference copies are kept in `docs/reference/`: `xec-guidebook-campus-map.jpg` (official campus map), `xec-guidebook-building-units.jpg` (official building/units table), `xec-amap-overview.jpg` (Amap satellite/road overview), and `xec-living-quarters-annotated.jpg` (owner-annotated living-quarters block).
 
@@ -35,12 +37,12 @@ Reference copies are kept in `docs/reference/`: `xec-guidebook-campus-map.jpg` (
 
 | Group | Content | Information status |
 | --- | --- | --- |
-| Ring | Learning Mall (LM) | Confirmed from the official guidebook; simplified ring geometry. |
-| Primary buildings | Buildings A–G (U-shaped wings around the ring) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
+| Ring | Learning Mall teaching ring (unlabelled scene geometry) | Confirmed from the official guidebook; simplified ring geometry; not presented as a named location. |
+| Primary buildings | Buildings A–G (U-shaped wings around the ring, atriums opening outward) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
 | Additional/shared | H (Administrative Services Centre), J (Students Centre), M (Multifunctional Hall) | Confirmed from the official guidebook. |
-| Residential | Living Quarters Buildings 1–6, off-campus west across the canal | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
-| Sports | Stadium (S), outdoor courts, sports ground | Confirmed from the official guidebook; gym/fitness details require confirmation. |
-| Landscape/circulation | Canal with bridge, Taicang Avenue (north), roads, paths, gardens, central water garden | Simplified geometry following the guidebook/Amap layout; not measured geometry. |
+| Residential | Living Quarters Buildings 1–6, off-campus southwest across the river | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
+| Sports | Stadium (S), outdoor courts, sports ground by the river | Confirmed from the official guidebook; gym/fitness details require confirmation. |
+| Landscape/circulation | River flowing northwest→southeast with bridge, Taicang Avenue (north), roads, paths, gardens, central water garden | Simplified two-segment geometry following the guidebook/Amap layout; not measured geometry. |
 | Activities | Example events attached to structured campus locations | Event data is fictional/prototype-only; host building identities are confirmed. |
 | Pickup | Candidate points at Buildings A–H and Living Quarters Buildings 1–6 | Illustrative candidates only; approval and exact landmarks require confirmation. |
 
@@ -204,6 +206,7 @@ The layout, building letters, and building uses now come from the official XEC c
 - Uses of Building F beyond the confirmed Zemo Cafe.
 - Official names of Living Quarters Buildings 1–6.
 - Gym/fitness facility details.
+- Measured river/canal geometry; the scene uses a simplified two-segment river.
 - Exact safe/public pickup landmarks and what “approved” means operationally.
 - Suitable photographs/illustrations and their usage permissions.
 - Required depth and accuracy of the simulated navigation path.

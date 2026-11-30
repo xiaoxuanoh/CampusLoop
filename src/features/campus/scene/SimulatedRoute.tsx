@@ -6,14 +6,14 @@ export function SimulatedRoute({ location }: { location: CampusLocation }) {
   return (
     <group>
       <Line
-        points={[[1, 0.18, 14.2], [x, 0.18, z]]}
+        points={[[2.2, 0.18, 13.3], [x, 0.18, z]]}
         color="#174330"
         lineWidth={3}
         dashed
         dashSize={0.35}
         gapSize={0.18}
       />
-      <mesh position={[1, 0.2, 14.2]}>
+      <mesh position={[2.2, 0.2, 13.3]}>
         <sphereGeometry args={[0.22, 12, 12]} />
         <meshBasicMaterial color="#174330" />
       </mesh>

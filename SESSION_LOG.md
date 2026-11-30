@@ -1177,3 +1177,27 @@ OQ-06/07/08/09/12/22 updated as above; pickup landmark approval (OQ-11), photogr
 ### Next action
 
 User testing can proceed on the realistic map; feed participant findings back into `OPEN_QUESTIONS.md`.
+
+## 2026-12-01 (later) — Owner map corrections: outward U's, river flow, dorm cluster, LM removal
+
+### What changed
+
+- All seven college U-wings (A–G) now open **outward**, matching the official guidebook building-entrance maps (owner-verified); previously they opened toward the ring centre.
+- "Learning Mall" removed entirely as a location: no scene label, no text-panel entry, no list row. The ring remains as unlabelled scene geometry so no unofficial building name is implied.
+- Water redrawn from a short N-S canal into a continuous northwest→southeast river (two simplified segments meeting in a bend): it passes west of the stadium, separates the living-quarters cluster (southwest bank) from campus (northeast bank), runs past the sports ground and Block A, and exits the scene — matching the guidebook map and the owner's Amap/Apple Maps references.
+- Six living-quarters buildings repositioned into the southwest-bank cluster per the owner-annotated screenshot (loose 2×3 arrangement); pickup pins sit at their campus-facing entrances.
+- Sports ground moved to the river's northeast bank (southwest campus); stadium stays northwest; bridge crosses the river at the dorm cluster with plazas on both banks. Building A shifted slightly north so its south entrance faces the river stretch, per the references.
+- Pickup candidate positions updated (14 total); the "Learning Mall" list entry and the static list-mode illustration were adjusted.
+
+### Decisions
+
+- Owner confirmed from the guidebook images that college atriums point outward, and asked for the Learning Mall name to disappear completely (label and text panel).
+
+### Tests and checks
+
+- `npm run lint` and `npm run build` pass.
+- Headless-Chrome pass on the production preview: day view and pickup-mode screenshots compared with the guidebook entrance maps and Amap references; DOM checks confirmed no "LM"/"Learning Mall" text, 17 building labels (A–S + D1–D6), and 14 pickup labels; zero console errors.
+
+### Next action
+
+Owner re-review of the corrected map; then user testing can proceed.

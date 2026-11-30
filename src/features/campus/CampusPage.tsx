@@ -277,7 +277,7 @@ export function CampusPage() {
             </>
           ) : (
             <div className="campus-static-illustration" aria-label="Campus list mode illustration">
-              <span>LM</span><span>A</span><span>D</span>
+              <span>A</span><span>D</span><span>G</span>
               <p>Semantic location list active</p>
             </div>
           )}

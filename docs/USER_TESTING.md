@@ -80,8 +80,8 @@ Ask, and write down answers verbatim where possible:
 
 - Verification, messages, transactions, registration, reminders, navigation, ratings, and moderation are simulations; wording says so, but participants may still misread them — that is a finding, not a failure.
 - All data resets on refresh; a participant who reloads mid-session loses their entries (facilitator: treat as a reset, not an error).
-- Building uses, dormitory names, opening hours, exact geometry, and pickup landmarks are illustrative and marked "Requires confirmation"; Building F's use is explicitly unresolved.
-- The map is an illustrative architectural scene, not wayfinding: no live position, no indoor navigation.
+- Building layout and uses now come from the official XEC campus guidebook and are labelled as confirmed; dormitory official names, some building details (including Building F's uses beyond the confirmed Zemo Cafe), and exact pickup landmark approval remain "Requires confirmation".
+- The map is a stylised architectural scene simplified from the official layout, not wayfinding: no live position, no indoor navigation.
 - Lighting preview uses fixed local-hour demo ranges, not real conditions.
 - The 3D scene is a large lazy-loaded chunk (~257 kB gzip); first Campus load on a slow machine may pause briefly.
 - Screen-reader and real-device passes are pending; sessions should use laptop + mouse/keyboard unless the participant prefers otherwise.

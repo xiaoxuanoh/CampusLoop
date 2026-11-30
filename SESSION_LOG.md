@@ -1141,3 +1141,39 @@ OQ-02 and OQ-04 are resolved. Live participant sessions, the real screen-reader/
 ### Next action
 
 All eighteen roadmap stages are complete. The prototype is ready for facilitated user testing with `docs/USER_TESTING.md`; stop for final review.
+
+## 2026-12-01 — Post-Stage-18 campus ring-layout rebuild (pre-user-testing)
+
+### What changed
+
+- Rebuilt the campus scene to the real XEC layout from the official campus guidebook (2023, xjtlu.edu.cn): a central Learning Mall ring, U-shaped college wings A–G around it, round Administrative Services Centre H and Students Centre J inside the ring, Multifunctional Hall M north, stadium S with outdoor courts and sports ground along the west edge, and a canal with a bridge leading west to the six-block student living quarters.
+- Replaced the four fictional on-campus dormitories with six "Living Quarters Building 1–6" blocks across the canal, matching the owner-annotated Apple Maps reference; numbering is common student usage and stays marked unconfirmed.
+- Extended `CampusLocation` with `confirmationStatus: confirmed | unconfirmed | illustrative`, optional `source`, `units`, `hours`, `statusNote`, and silhouette `form` (box/u/cylinder/ring/stadium); building uses now come from the guidebook (e.g. Library in Building D, canteen Life of Hope A-0001, Meaning Mart E-1008, express station E-1012, Zemo Cafe F-1005 with hours).
+- Building F: Zemo Cafe (F-1005) and its hours confirmed from the guidebook; other uses remain "Requires confirmation" (OQ-06 partially resolved).
+- Pickup candidates repositioned to guidebook-named entrances: now 14 (A south main gate, B south, C northeast, D north reception, E north, F northeast, G entrance, H north, plus six living-quarters public entrances).
+- Retuned default camera (position (14, 26, 23), target (−4, 0, 1.5), distance 20–64, target clamp −18…6/−9…9) so the ring and living quarters frame together; simulated route now starts at the south gate.
+- Home "Campus preview" card redrawn as a CSS ring layout with letter dots and dorm blocks; campus wording changed from "illustrative" to "stylised from the official layout" with remaining unknowns still marked.
+- Saved reference copies in `docs/reference/`: official guidebook campus map and building-units table, Amap overview, and the owner-annotated living-quarters screenshot.
+
+### Docs updated
+
+- `docs/MAP_DESIGN.md` — confirmed-layout section with references; camera limits; pickup counts; remaining-confirmation list.
+- `docs/OPEN_QUESTIONS.md` — OQ-06/07/09/12 partially resolved or narrowed; OQ-08 resolved from the guidebook; OQ-22 resolved with the approved middle-ground style.
+- `docs/ARCHITECTURE.md`, `docs/DATA_MODEL.md`, `docs/TEST_PLAN.md`, `docs/USER_TESTING.md`, `README.md` — brought in line with confirmed/simplified statuses and the new verification evidence.
+
+### Decisions
+
+- Owner approved: rebuild now before user testing; keep dorms as the six student-numbered living-quarters buildings across the canal with a bridge; Building F stays labelled with the confirmed cafe and "requires confirmation" for the rest; middle-ground silhouette style (simplified materials, real forms/positions) chosen over plain boxes or distinctive per-building architecture.
+
+### Tests and checks
+
+- `npm run lint` and `npm run build` pass; scene chunk ≈972 kB minified and the documented large-chunk warning remains.
+- Headless-Chrome harness against the production preview: desktop day/night screenshots visually compared with the guidebook map; Building D selection panel shows confirmed status and guidebook units; simulated route from the south gate; pickup mode renders all 14 candidate labels; living-quarters pickup panel; view reset; Home ring-preview card; 390 px mobile pass with bottom sheet. Zero browser runtime/console errors.
+
+### Open questions
+
+OQ-06/07/08/09/12/22 updated as above; pickup landmark approval (OQ-11), photographs (OQ-10), living-quarters official names, and Building F's other uses still require confirmation.
+
+### Next action
+
+User testing can proceed on the realistic map; feed participant findings back into `OPEN_QUESTIONS.md`.

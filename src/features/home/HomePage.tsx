@@ -69,14 +69,29 @@ export function HomePage() {
           </div>
           <div className="map-illustration" aria-hidden="true">
             <span className="map-river" />
-            <span className="map-building map-building--a">A</span>
-            <span className="map-building map-building--d">D</span>
-            <span className="map-building map-building--g">G</span>
+            <span className="map-bridge" />
+            <span className="map-ring" />
+            <span className="map-dot map-dot--e">E</span>
+            <span className="map-dot map-dot--d">D</span>
+            <span className="map-dot map-dot--c">C</span>
+            <span className="map-dot map-dot--b">B</span>
+            <span className="map-dot map-dot--a">A</span>
+            <span className="map-dot map-dot--g">G</span>
+            <span className="map-dot map-dot--f">F</span>
+            <span className="map-dot map-dot--h">H</span>
+            <span className="map-dot map-dot--j">J</span>
+            <span className="map-dot map-dot--m">M</span>
+            <span className="map-dot map-dot--s">S</span>
+            <span className="map-dorm map-dorm--1">D1</span>
+            <span className="map-dorm map-dorm--2">D2</span>
+            <span className="map-dorm map-dorm--3">D3</span>
+            <span className="map-dorm map-dorm--4">D4</span>
+            <span className="map-dorm map-dorm--5">D5</span>
+            <span className="map-dorm map-dorm--6">D6</span>
             <span className="map-path map-path--one" />
-            <span className="map-path map-path--two" />
           </div>
           <div className="map-card__footer">
-            <span>Illustrative layout · Not official campus geometry</span>
+            <span>Stylised from the official campus layout · Details require confirmation</span>
             <span>Public pickup landmarks require confirmation</span>
           </div>
         </section>

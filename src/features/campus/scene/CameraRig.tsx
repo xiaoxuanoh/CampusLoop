@@ -5,7 +5,8 @@ import { MathUtils, TOUCH } from 'three'
 import type { MapControls as MapControlsImpl } from 'three-stdlib'
 import type { SceneQuality } from '../sceneQuality'
 
-const defaultPosition: [number, number, number] = [22, 20, 24]
+const defaultPosition: [number, number, number] = [14, 26, 23]
+const defaultTarget: [number, number, number] = [-4, 0, 1.5]
 
 type CameraRigProps = {
   resetKey: number
@@ -20,16 +21,16 @@ export function CameraRig({ resetKey, reducedMotion, quality }: CameraRigProps) 
   useEffect(() => {
     camera.position.set(...defaultPosition)
     if (controls.current) {
-      controls.current.target.set(0, 0, 0)
+      controls.current.target.set(...defaultTarget)
       controls.current.update()
     }
   }, [camera, resetKey])
 
   useFrame(() => {
     if (!controls.current) return
-    controls.current.target.x = MathUtils.clamp(controls.current.target.x, -8, 8)
+    controls.current.target.x = MathUtils.clamp(controls.current.target.x, -18, 6)
     controls.current.target.y = 0
-    controls.current.target.z = MathUtils.clamp(controls.current.target.z, -6, 6)
+    controls.current.target.z = MathUtils.clamp(controls.current.target.z, -9, 9)
     controls.current.update()
   })
 
@@ -39,8 +40,8 @@ export function CameraRig({ resetKey, reducedMotion, quality }: CameraRigProps) 
       makeDefault
       enableDamping={!reducedMotion && quality === 'balanced'}
       dampingFactor={0.08}
-      minDistance={18}
-      maxDistance={58}
+      minDistance={20}
+      maxDistance={64}
       minPolarAngle={Math.PI / 6}
       maxPolarAngle={Math.PI / 2.45}
       minAzimuthAngle={-Math.PI / 3}

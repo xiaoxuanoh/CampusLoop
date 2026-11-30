@@ -20,6 +20,10 @@ export function LocationPanel({
   const headingRef = useRef<HTMLHeadingElement>(null)
   const activities = xecCampusActivities.filter((activity) => activity.buildingId === location.id)
   const pickupPoint = xecPickupPointCandidates.find((point) => point.buildingId === location.id)
+  const statusText = location.statusNote
+    ?? (location.confirmationStatus === 'confirmed'
+      ? 'Layout and use confirmed from the official XEC campus guidebook'
+      : 'Illustrative location · Details require confirmation')
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true })
@@ -37,15 +41,15 @@ export function LocationPanel({
         <button className="text-button" type="button" onClick={onClose}>Close details</button>
       </div>
       <h2 id="location-panel-title" ref={headingRef} tabIndex={-1}>{location.name}</h2>
-      <p className="location-panel__status">Illustrative campus location · Details require confirmation</p>
+      <p className="location-panel__status">{statusText}</p>
       <div className="location-photo" role="img" aria-label={`Illustration placeholder for ${location.name}`}>
         Illustration placeholder · No official photograph
       </div>
 
       <dl className="location-facts">
         <div><dt>Building letter</dt><dd>{location.shortLabel}</dd></div>
-        <div><dt>Departments and facilities</dt><dd>Requires confirmation</dd></div>
-        <div><dt>Opening hours</dt><dd>Requires confirmation</dd></div>
+        <div><dt>Departments and facilities</dt><dd>{location.units ?? 'Requires confirmation'}</dd></div>
+        <div><dt>Opening hours</dt><dd>{location.hours ?? 'Requires confirmation'}</dd></div>
         <div>
           <dt>Public pickup</dt>
           <dd>{pickupPoint ? `${pickupPoint.name} · Candidate, not approved` : 'No illustrative candidate assigned'}</dd>
@@ -82,7 +86,8 @@ export function LocationPanel({
       <details className="location-more-details">
         <summary>More detail</summary>
         <p>Organisation: XEC · Location ID: {location.id}</p>
-        <p>Building use, official names, facilities, hours, images, and pickup approval require confirmation from appropriate sources.</p>
+        {location.source && <p>Source: {location.source}</p>}
+        <p>Exact interior layout, images, and pickup approval are not included in the prototype.</p>
       </details>
     </aside>
   )

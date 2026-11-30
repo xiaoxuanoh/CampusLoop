@@ -143,11 +143,12 @@ export function CampusPage() {
     <div className="campus-page">
       <header className="market-heading">
         <div>
-          <p className="eyebrow">Illustrative XEC architectural scene</p>
+          <p className="eyebrow">XEC campus · Stylised from the official layout</p>
           <h1>Explore campus</h1>
           <p>
-            Select a labelled building or use the text results. Positions, uses,
-            dormitory names, and landscape geometry require confirmation.
+            Select a labelled building or use the text results. Building layout and uses are
+            from the official campus guidebook; dormitory official names, some building
+            details, and exact pickup landmarks require confirmation.
           </p>
         </div>
         <a className="back-button" href="#activities">Browse activities</a>
@@ -204,7 +205,7 @@ export function CampusPage() {
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={pickupMode ? 'Try main entrance or Dormitory 1' : 'Try Building A or First-aid'}
+            placeholder={pickupMode ? 'Try main entrance or Building 1' : 'Try Building A or Library'}
           />
         </div>
         <div>
@@ -233,7 +234,7 @@ export function CampusPage() {
               setSceneError(true)
               setMode('list')
             }}>
-              <Suspense fallback={<p className="scene-loading" role="status">Loading illustrative 3D campus scene…</p>}>
+              <Suspense fallback={<p className="scene-loading" role="status">Loading stylised 3D campus scene…</p>}>
                 <CampusScene
                   resetKey={resetKey}
                   reducedMotion={reducedMotion}
@@ -276,7 +277,7 @@ export function CampusPage() {
             </>
           ) : (
             <div className="campus-static-illustration" aria-label="Campus list mode illustration">
-              <span>A</span><span>D</span><span>G</span>
+              <span>LM</span><span>A</span><span>D</span>
               <p>Semantic location list active</p>
             </div>
           )}
@@ -313,7 +314,9 @@ export function CampusPage() {
               <h2 id="campus-locations-title">{pickupMode ? 'Public pickup candidates' : 'Campus locations'}</h2>
             </div>
             <p className="card-note" role="status">
-              {pickupMode ? pickupResults.length : results.length} locations · Illustrative pending confirmation
+              {pickupMode
+                ? `${pickupResults.length} candidate${pickupResults.length === 1 ? '' : 's'} · Illustrative, not approved landmarks`
+                : `${results.length} locations · Building layout confirmed from the official XEC guidebook`}
             </p>
             {pickupMode ? (
               pickupResults.length > 0 ? (

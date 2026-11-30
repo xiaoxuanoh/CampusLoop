@@ -80,7 +80,7 @@ Each stage should be reviewed before major new scope begins. Dependencies requir
 - No photorealistic models, detailed interiors, photogrammetry, or crowds.
 - Example ratings, records, and verification states do not establish real-world trust.
 - Lighting uses fixed local-hour demo ranges, not solar calculations, actual weather, or live campus conditions.
-- Building F’s use, official Dormitory 1–4 names, exact campus geometry, opening hours, and pickup landmarks require confirmation from appropriate sources.
+- Building F's uses beyond the confirmed Zemo Cafe, official living-quarters building names, opening hours beyond the few guidebook entries, exact geometry proportions, and pickup landmark approval require confirmation from appropriate sources. The building layout and uses themselves are confirmed from the official XEC campus guidebook (copies in `docs/reference/`).
 
 See [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md) for unresolved decisions.
 

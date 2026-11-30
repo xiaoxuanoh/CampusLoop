@@ -51,7 +51,7 @@ export default function CampusScene({
       shadows={preset.shadows}
       dpr={preset.dpr}
       frameloop={reducedMotion || lowPower ? 'demand' : 'always'}
-      camera={{ position: [22, 20, 24], fov: 42 }}
+      camera={{ position: [14, 26, 23], fov: 42 }}
       gl={{ antialias: preset.antialias, powerPreference: lowPower ? 'low-power' : 'high-performance' }}
       data-lighting-phase={lighting.phase}
       data-window-lighting={lighting.windowIntensity > 0 ? 'on' : 'off'}
@@ -60,12 +60,12 @@ export default function CampusScene({
       data-shadows={preset.shadows ? 'on' : 'off'}
       role="img"
       aria-label={pickupMode
-        ? `Illustrative XEC public pickup candidates in ${lighting.label.toLowerCase()} lighting. Select markers or use the text pickup list.`
-        : `Illustrative XEC campus scene in ${lighting.label.toLowerCase()} lighting. Select buildings or use the location list.`}
+        ? `Stylised XEC campus scene in ${lighting.label.toLowerCase()} lighting, simplified from the official campus layout. Select markers or use the text pickup list.`
+        : `Stylised XEC campus scene in ${lighting.label.toLowerCase()} lighting, simplified from the official campus layout. Select buildings or use the location list.`}
     >
       <SceneEnvironment lighting={lighting} reducedMotion={reducedMotion} quality={quality} />
       <Landscape reducedMotion={reducedMotion} quality={quality} />
-      <SportsFacilities quality={quality} />
+      <SportsFacilities />
       {locations.map((location) => (
         <Building
           key={location.id}

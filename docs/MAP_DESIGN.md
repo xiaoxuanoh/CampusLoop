@@ -4,9 +4,11 @@
 
 The map is the prototype’s distinctive visual feature: a semi-realistic architectural model of XEC that helps students discover places, activities, and safe public exchange points. It must not look like a basic embedded commercial map, but visual ambition must not compromise orientation, accessibility, or performance.
 
-All geometry and campus descriptions are illustrative until checked against appropriate official sources. No photorealism, detailed interiors, photogrammetry, exact indoor navigation, live positioning, or large crowds are in scope.
+The scene layout and building uses are based on the official XEC campus guidebook (see §3); geometry is deliberately simplified and non-photorealistic. No photorealism, detailed interiors, photogrammetry, exact indoor navigation, live positioning, or large crowds are in scope.
 
 ## 2. Scene and art direction
+
+The owner-approved style is the middle ground between plain boxes and distinctive architecture: simplified materials, but silhouette-level forms that match the real campus — a legible central ring, U-shaped college wings, a round administrative drum, slab-like living-quarters blocks, and a canal with a bridge.
 
 Use simplified three-dimensional building masses with recognisable relative positions, varied roof/facade forms where supported by references, and a coherent campus-scale composition. Materials may suggest concrete, glass, metal, water, and vegetation without expensive physically accurate simulation.
 
@@ -23,19 +25,26 @@ Do not let animation obscure labels or imply real-time campus activity. Reduced-
 
 ## 3. Campus location inventory
 
-The planned inventory includes:
+### Confirmed layout (official guidebook, 2023)
 
-| Group | Planned content | Information status |
+The campus core is a large circular **Learning Mall ring** with U-shaped college buildings arranged around it, matching the HPP Architects "horseshoe ring" design. Inside the ring are the Administrative Services Centre (round drum, **H**, east) and the Students Centre (**J**, west) around a central water garden. North of the ring are the Multifunctional Hall (**M**) and, in the NW corner, the indoor stadium (**S**) with outdoor courts and a sports ground along the west edge. The main gate is at the south (**A**). Student living quarters are a separate block **west across the canal**, numbered 1–6 in common student usage (official names unconfirmed), reached by a bridge.
+
+Reference copies are kept in `docs/reference/`: `xec-guidebook-campus-map.jpg` (official campus map), `xec-guidebook-building-units.jpg` (official building/units table), `xec-amap-overview.jpg` (Amap satellite/road overview), and `xec-living-quarters-annotated.jpg` (owner-annotated living-quarters block).
+
+### Inventory
+
+| Group | Content | Information status |
 | --- | --- | --- |
-| Primary buildings | Buildings A–G | Relative layout, names, uses, departments, facilities, hours, and images require confirmation unless officially sourced. Building F use is explicitly unresolved. |
-| Additional/shared | Buildings H, J, M and important shared facilities where relevant | Exact functions and inclusion priority require confirmation. |
-| Residential | Dormitories 1–4 | Official names and exact entrance/reception landmarks require confirmation. |
-| Sports | Gym, stadium, outdoor sports areas | Names, positions, and opening information require confirmation. |
-| Landscape/circulation | River, roads, paths, bridges, gardens, open spaces | Illustrative geometry must be checked before being called recognisable or accurate. |
-| Activities | Example events attached to structured campus locations | Event data is fictional/prototype-only; locations still need confirmation. |
-| Pickup | Precise public points at Buildings A–G and Dormitories 1–4 | Approval and exact landmarks require confirmation. |
+| Ring | Learning Mall (LM) | Confirmed from the official guidebook; simplified ring geometry. |
+| Primary buildings | Buildings A–G (U-shaped wings around the ring) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
+| Additional/shared | H (Administrative Services Centre), J (Students Centre), M (Multifunctional Hall) | Confirmed from the official guidebook. |
+| Residential | Living Quarters Buildings 1–6, off-campus west across the canal | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
+| Sports | Stadium (S), outdoor courts, sports ground | Confirmed from the official guidebook; gym/fitness details require confirmation. |
+| Landscape/circulation | Canal with bridge, Taicang Avenue (north), roads, paths, gardens, central water garden | Simplified geometry following the guidebook/Amap layout; not measured geometry. |
+| Activities | Example events attached to structured campus locations | Event data is fictional/prototype-only; host building identities are confirmed. |
+| Pickup | Candidate points at Buildings A–H and Living Quarters Buildings 1–6 | Illustrative candidates only; approval and exact landmarks require confirmation. |
 
-The prompt’s example label “D Building — Library · AIAC · IoT” demonstrates label formatting only; those associations must not be presented as officially verified without a source.
+The previously used example label “D Building — Library · AIAC · IoT” is now genuinely sourced: the official guidebook lists the Library, School of AI and Advanced Computing, and School of Internet of Things in Building D.
 
 ## 4. Camera and orientation
 
@@ -55,7 +64,7 @@ The prompt’s example label “D Building — Library · AIAC · IoT” demonst
 - Keep the scene’s ground orientation understandable and preserve a reset route at all times.
 - Clamp focus transitions and prevent selected objects from moving off-screen unexpectedly.
 
-Stage 8 initial illustrative limits are: target X/Z bounded to ±8/±6 scene units, camera distance 18–58, polar angle 30°–73.5°, and azimuth ±60°. These are prototype controls chosen to keep the illustrative model oriented, not campus measurements. Retune them if confirmed geometry requires different framing.
+The ring-layout limits are: default camera position (14, 26, 23) with target (−4, 0, 1.5), target X clamped to −18…6 and Z to −9…9, camera distance 20–64, polar angle 30°–73.5°, and azimuth ±60°. These are prototype controls chosen to frame both the campus ring and the living-quarters block, not campus measurements. Retune them if the confirmed geometry requires different framing.
 
 ## 5. Labels and selection
 
@@ -67,7 +76,7 @@ Stage 8 initial illustrative limits are: target X/Z bounded to ±8/±6 scene uni
 - Prioritise the selected location and major buildings when space is limited; do not allow overlapping marker/label clutter.
 - Labels need a text name, not colour or shape alone.
 
-Stage 9 uses one non-interactive HTML overlay outside the canvas. `LabelProjection` projects all fourteen building positions each frame and updates stable `data-location-id` elements directly, without per-frame React state or per-label React roots. Semantic results remain the accessible text alternative. This replaced an initial Drei `Html` approach that produced development StrictMode root-unmount warnings and missing labels.
+Stage 9 uses one non-interactive HTML overlay outside the canvas. `LabelProjection` projects all selectable location positions (buildings, ring, living-quarters blocks) each frame and updates stable `data-location-id` elements directly, without per-frame React state or per-label React roots. Semantic results remain the accessible text alternative. This replaced an initial Drei `Html` approach that produced development StrictMode root-unmount warnings and missing labels.
 
 ### Hover and selection
 
@@ -109,14 +118,14 @@ When active:
 
 - Ordinary building/environment detail becomes slightly less prominent through restrained dimming or marker suppression.
 - Approved pickup markers become the dominant interactive layer.
-- Markers cover Buildings A–G and Dormitories 1–4 after their exact points are confirmed.
+- Markers cover Buildings A–H and Living Quarters Buildings 1–6 after their exact points are confirmed.
 - Each point refers to a specific public landmark: for example, a main entrance, lobby, reception, or similarly visible public place.
 - Selecting a marker shows the precise public description and allows use in a simulated transaction.
 - A text list offers the same choices and details without requiring map interaction.
 
 A building-wide marker is not sufficient. Dormitory points must remain at public entrances or receptions. Never display room numbers, private residential locations, live user positions, or inferred movements. Example points cannot be called “approved” until the relevant approval/source is established; until then label them as illustrative candidates.
 
-Stage 10 implements eleven shared `illustrativeCandidate` records with scene positions derived from the building fixtures. Pickup mode dims ordinary buildings/labels, displays prominent 3D markers and projected text labels, and offers the same eleven choices semantically. Marker and text selection share one details panel. Eligible active transactions can accept a candidate and return to Messages, where the same entity appears in the location card and record.
+Stage 10 implements fourteen shared `illustrativeCandidate` records with explicit scene positions at the guidebook-named entrances (A south main gate, B south, C northeast, D north reception, E north, F northeast, G entrance, H north, and the six living-quarters public entrances). Pickup mode dims ordinary buildings/labels, displays prominent 3D markers and projected text labels, and offers the same fourteen choices semantically. Marker and text selection share one details panel. Eligible active transactions can accept a candidate and return to Messages, where the same entity appears in the location card and record.
 
 ## 9. Real-time lighting and manual preview
 
@@ -188,13 +197,13 @@ Stage 16 implements automatic selection through `useSceneQuality`: `low` when `(
 
 ## 13. Information requiring confirmation
 
-Before describing the scene as an accurate XEC representation, confirm:
+The layout, building letters, and building uses now come from the official XEC campus guidebook (recorded in `docs/reference/`). Still confirm before claiming more accuracy:
 
-- Recognisable relative positions and footprint proportions for all included buildings.
-- Building names, uses, departments, facilities, and opening hours; especially Building F.
-- Whether/how H, J, M and shared facilities should be included.
-- Official Dormitory 1–4 names.
-- Gym, stadium, outdoor sports, river, roads, paths, bridges, gardens, and open-space layout.
+- Footprint proportions and measured geometry; the scene is a deliberate simplification.
+- Building opening hours beyond the few guidebook entries (e.g. Zemo Cafe).
+- Uses of Building F beyond the confirmed Zemo Cafe.
+- Official names of Living Quarters Buildings 1–6.
+- Gym/fitness facility details.
 - Exact safe/public pickup landmarks and what “approved” means operationally.
 - Suitable photographs/illustrations and their usage permissions.
 - Required depth and accuracy of the simulated navigation path.

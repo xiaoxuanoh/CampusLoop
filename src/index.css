@@ -1832,43 +1832,85 @@ textarea:focus-visible {
 
 .map-river {
   position: absolute;
-  right: -5%;
-  bottom: 12%;
-  width: 70%;
-  height: 2.4rem;
+  top: -10%;
+  left: 33%;
+  width: 2.2rem;
+  height: 120%;
   background: #9fc9cf;
-  transform: rotate(-9deg);
+  transform: rotate(6deg);
 }
 
-.map-building {
+.map-bridge {
+  position: absolute;
+  top: 54%;
+  left: 31.5%;
+  width: 3rem;
+  height: 0.9rem;
+  border-radius: 999px;
+  background: #f8faf7;
+  transform: rotate(6deg);
+}
+
+.map-ring {
+  position: absolute;
+  top: 50%;
+  left: 60%;
+  width: 8.5rem;
+  height: 8.5rem;
+  border: 1.1rem solid #f9fbf9;
+  border-radius: 50%;
+  box-shadow: 0.4rem 0.4rem 0 #b8cbbd;
+  transform: translate(-50%, -50%);
+}
+
+.map-dot {
   position: absolute;
   display: grid;
-  width: 4.5rem;
-  height: 3.25rem;
+  width: 1.35rem;
+  height: 1.35rem;
   place-items: center;
   border: 1px solid #b1c2b8;
-  border-radius: 0.35rem;
+  border-radius: 50%;
   color: var(--color-accent-strong);
   background: #f9fbf9;
-  box-shadow: 0.45rem 0.45rem 0 #b8cbbd;
-  font-size: 0.8rem;
+  box-shadow: 0.2rem 0.2rem 0 #b8cbbd;
+  font-size: 0.6rem;
   font-weight: 800;
 }
 
-.map-building--a {
-  top: 18%;
-  left: 12%;
+.map-dot--a { top: 76%; left: 59%; }
+.map-dot--b { top: 58%; left: 72%; }
+.map-dot--c { top: 40%; left: 70%; }
+.map-dot--d { top: 27%; left: 64%; }
+.map-dot--e { top: 23%; left: 54%; }
+.map-dot--f { top: 44%; left: 45%; }
+.map-dot--g { top: 64%; left: 48%; }
+.map-dot--h { top: 47%; left: 62%; }
+.map-dot--j { top: 52%; left: 54%; }
+.map-dot--m { top: 9%; left: 52%; }
+.map-dot--s { top: 15%; left: 40%; }
+
+.map-dorm {
+  position: absolute;
+  display: grid;
+  width: 1.7rem;
+  height: 1.25rem;
+  place-items: center;
+  border: 1px solid #c2b6a4;
+  border-radius: 0.25rem;
+  color: #7c6a4f;
+  background: #f3ece1;
+  box-shadow: 0.2rem 0.2rem 0 #c9bca8;
+  font-size: 0.55rem;
+  font-weight: 800;
 }
 
-.map-building--d {
-  top: 43%;
-  left: 43%;
-}
-
-.map-building--g {
-  top: 15%;
-  right: 15%;
-}
+.map-dorm--1 { top: 18%; left: 5%; }
+.map-dorm--2 { top: 44%; left: 11%; }
+.map-dorm--3 { top: 70%; left: 6%; }
+.map-dorm--4 { top: 28%; left: 21%; }
+.map-dorm--5 { top: 56%; left: 23%; }
+.map-dorm--6 { top: 82%; left: 15%; }
 
 .map-path {
   position: absolute;
@@ -1878,17 +1920,10 @@ textarea:focus-visible {
 }
 
 .map-path--one {
-  top: 46%;
-  left: 5%;
-  width: 65%;
-  transform: rotate(8deg);
-}
-
-.map-path--two {
-  top: 15%;
-  left: 48%;
-  width: 42%;
-  transform: rotate(75deg);
+  top: 60%;
+  left: 34%;
+  width: 18%;
+  transform: rotate(-14deg);
 }
 
 .map-card__footer {

@@ -1905,12 +1905,12 @@ textarea:focus-visible {
   font-weight: 800;
 }
 
-.map-dorm--1 { top: 18%; left: 5%; }
-.map-dorm--2 { top: 44%; left: 11%; }
-.map-dorm--3 { top: 70%; left: 6%; }
-.map-dorm--4 { top: 28%; left: 21%; }
-.map-dorm--5 { top: 56%; left: 23%; }
-.map-dorm--6 { top: 82%; left: 15%; }
+.map-dorm--1 { top: 68%; left: 6%; }
+.map-dorm--2 { top: 40%; left: 8%; }
+.map-dorm--3 { top: 10%; left: 6%; }
+.map-dorm--4 { top: 16%; left: 20%; }
+.map-dorm--5 { top: 76%; left: 18%; }
+.map-dorm--6 { top: 46%; left: 21%; }
 
 .map-path {
   position: absolute;

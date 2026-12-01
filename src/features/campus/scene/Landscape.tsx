@@ -1,17 +1,77 @@
 import { Instance, Instances } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { ExtrudeGeometry, Path, Shape } from 'three'
+import { BufferGeometry, CatmullRomCurve3, ExtrudeGeometry, Float32BufferAttribute, Path, Shape, Vector3 } from 'three'
 import type { Mesh } from 'three'
+import { ringCentre } from '../../../data/xec/campusLocations'
 import { sceneQualityPresets } from '../sceneQuality'
 import type { SceneQuality } from '../sceneQuality'
 
 const treePositions = [
-  [-9, -16.5], [7, -13], [8.5, 8], [12.5, -8.5], [13.5, 1.5], [5.5, 13.5], [-6.8, 12.8],
-  [-15.5, -12.5], [-20, 12], [-16, 10.5], [-22, -2], [-15.8, -5.5], [-18.5, -10],
+  [-12.4, -9.5], [-12, 6.8], [15, 3], [15.8, -6.5], [9.5, 14], [-0.5, 14.2], [-8.8, 12], [-7.5, -14.5],
+  [1, -14.2], [10, -14.5], [-18, 13.5], [-22.5, 9.5], [-27.5, 1.5], [-21.5, -13], [-27.5, -4.5], [16.5, 9.5],
 ] as const
 
-const studentPositions = [[1.5, 8.5], [-2, 3], [3.5, 2], [0, -4]] as const
+const studentPositions = [[4.5, 2.5], [1.2, 0.8], [5.2, -3.2], [0.8, -2.8]] as const
+
+/**
+ * The river as seen on the satellite map: one continuous bend wrapping the
+ * campus on the west (between the living quarters and the teaching area),
+ * along the north edge past the stadium and hall, and out down the east side.
+ */
+const riverPath: [number, number][] = [
+  [-18.5, 17],
+  [-16, 11],
+  [-14.6, 5],
+  [-14.2, -1],
+  [-14.8, -7],
+  [-15.5, -13],
+  [-10, -14.6],
+  [-3, -15.2],
+  [4, -15.2],
+  [10, -14.6],
+  [15, -13],
+  [18.5, -9],
+  [19.5, -3],
+  [19.5, 3],
+  [18, 9],
+  [15.5, 14.5],
+]
+
+function useRiverGeometry(halfWidth: number, samples: number) {
+  return useMemo(() => {
+    const curve = new CatmullRomCurve3(
+      riverPath.map(([x, z]) => new Vector3(x, 0, z)),
+      false,
+      'catmullrom',
+      0.4,
+    )
+    const points = curve.getPoints(samples)
+    const positions: number[] = []
+    const normals: number[] = []
+    for (const [index, point] of points.entries()) {
+      const next = points[Math.min(index + 1, points.length - 1)]
+      const previous = points[Math.max(index - 1, 0)]
+      const tangent = new Vector3().subVectors(next, previous).normalize()
+      const normal = new Vector3(-tangent.z, 0, tangent.x)
+      positions.push(
+        point.x + normal.x * halfWidth, 0, point.z + normal.z * halfWidth,
+        point.x - normal.x * halfWidth, 0, point.z - normal.z * halfWidth,
+      )
+      normals.push(0, 1, 0, 0, 1, 0)
+    }
+    const indices: number[] = []
+    for (let index = 0; index < points.length - 1; index += 1) {
+      const a = index * 2
+      indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3)
+    }
+    const geometry = new BufferGeometry()
+    geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('normal', new Float32BufferAttribute(normals, 3))
+    geometry.setIndex(indices)
+    return geometry
+  }, [halfWidth, samples])
+}
 
 function useRingGeometry(outerDiameter: number, height: number, lowQuality: boolean) {
   return useMemo(() => {
@@ -26,39 +86,34 @@ function useRingGeometry(outerDiameter: number, height: number, lowQuality: bool
 }
 
 export function Landscape({ reducedMotion, quality }: { reducedMotion: boolean; quality: SceneQuality }) {
-  const waterA = useRef<Mesh>(null)
-  const waterB = useRef<Mesh>(null)
-  const waterC = useRef<Mesh>(null)
+  const water = useRef<Mesh>(null)
   const preset = sceneQualityPresets[quality]
   const lowQuality = quality === 'low'
   const ringGeometry = useRingGeometry(17, 1.5, lowQuality)
+  const riverBed = useRiverGeometry(1.85, 160)
+  const riverWater = useRiverGeometry(1.6, 160)
 
   useFrame((state) => {
-    if (!reducedMotion && !lowQuality) {
-      const offset = Math.sin(state.clock.elapsedTime * 0.45) * 0.025
-      if (waterA.current) waterA.current.position.y = 0.03 + offset
-      if (waterB.current) waterB.current.position.y = 0.03 - offset
-      if (waterC.current) waterC.current.position.y = 0.03 + offset * 0.6
+    if (!reducedMotion && !lowQuality && water.current) {
+      water.current.position.y = 0.03 + Math.sin(state.clock.elapsedTime * 0.45) * 0.025
     }
   })
 
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow={preset.shadows}>
-        <planeGeometry args={[60, 44]} />
+        <planeGeometry args={[78, 56]} />
         <meshStandardMaterial color="#b8cbb0" roughness={0.95} />
       </mesh>
-      <mesh position={[-19, 0.01, -0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[11, 24]} />
+      <mesh position={[-23, 0.01, -1]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[15, 26]} />
         <meshStandardMaterial color="#b3c4ac" roughness={0.95} />
       </mesh>
 
-      <mesh position={[-12.75, -6, 0.015]} rotation={[-Math.PI / 2, 0, 0.089]}>
-        <planeGeometry args={[3.4, 29]} />
+      <mesh geometry={riverBed} position={[0, 0.008, 0]}>
         <meshStandardMaterial color="#6d8b90" roughness={0.9} />
       </mesh>
-      <mesh ref={waterA} position={[-12.75, 0.03, -6]} rotation={[-Math.PI / 2, 0, 0.089]}>
-        <planeGeometry args={[3.1, 28.5]} />
+      <mesh ref={water} geometry={riverWater} position={[0, 0.03, 0]}>
         <meshStandardMaterial
           color="#72aebd"
           roughness={lowQuality ? 0.8 : 0.2}
@@ -68,107 +123,34 @@ export function Landscape({ reducedMotion, quality }: { reducedMotion: boolean; 
         />
       </mesh>
 
-      <mesh position={[-11.5, 8, 0.016]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.5, 24]} />
-        <meshStandardMaterial color="#6d8b90" roughness={0.9} />
-      </mesh>
-      <mesh position={[-11.5, 0.032, 8]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.2, 24]} />
-        <meshStandardMaterial
-          color="#72aebd"
-          roughness={lowQuality ? 0.8 : 0.2}
-          metalness={lowQuality ? 0 : 0.15}
-          transparent={!lowQuality}
-          opacity={lowQuality ? 1 : 0.88}
-        />
-      </mesh>
-      <mesh position={[-12.9, -6, 0.016]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.1, 24]} />
-        <meshStandardMaterial color="#6d8b90" roughness={0.9} />
-      </mesh>
-      <mesh position={[-12.9, 0.032, -6]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.8, 24]} />
-        <meshStandardMaterial
-          color="#72aebd"
-          roughness={lowQuality ? 0.8 : 0.2}
-          metalness={lowQuality ? 0 : 0.15}
-          transparent={!lowQuality}
-          opacity={lowQuality ? 1 : 0.88}
-        />
-      </mesh>
-
-      <mesh position={[-4.75, 15, 0.015]} rotation={[-Math.PI / 2, 0, 0.766]}>
-        <planeGeometry args={[3.4, 20.5]} />
-        <meshStandardMaterial color="#6d8b90" roughness={0.9} />
-      </mesh>
-      <mesh ref={waterB} position={[-4.75, 0.03, 15]} rotation={[-Math.PI / 2, 0, 0.766]}>
-        <planeGeometry args={[3.1, 20]} />
-        <meshStandardMaterial
-          color="#72aebd"
-          roughness={lowQuality ? 0.8 : 0.2}
-          metalness={lowQuality ? 0 : 0.15}
-          transparent={!lowQuality}
-          opacity={lowQuality ? 1 : 0.88}
-        />
-      </mesh>
-
-      <mesh position={[3.55, -14, 0.015]} rotation={[-Math.PI / 2, 0, 2.02]}>
-        <planeGeometry args={[3.4, 37.5]} />
-        <meshStandardMaterial color="#6d8b90" roughness={0.9} />
-      </mesh>
-      <mesh ref={waterC} position={[3.55, 0.03, -14]} rotation={[-Math.PI / 2, 0, 2.02]}>
-        <planeGeometry args={[3.1, 37]} />
-        <meshStandardMaterial
-          color="#72aebd"
-          roughness={lowQuality ? 0.8 : 0.2}
-          metalness={lowQuality ? 0 : 0.15}
-          transparent={!lowQuality}
-          opacity={lowQuality ? 1 : 0.88}
-        />
-      </mesh>
-
-      <mesh position={[-12.3, 0.1, 0]} rotation={[0, 0.089, 0]}>
-        <boxGeometry args={[5.2, 0.16, 1.8]} />
+      <mesh position={[-14.2, 0.12, 1]} rotation={[0, 0.1, 0]}>
+        <boxGeometry args={[5.4, 0.16, 1.9]} />
         <meshStandardMaterial color="#c7c1b2" roughness={0.85} />
       </mesh>
-      <mesh position={[-10, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.4, 24]} />
+      <mesh position={[-11.6, 0.05, 1]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.3, 24]} />
         <meshStandardMaterial color="#d9d5c6" roughness={0.95} />
       </mesh>
-      <mesh position={[-14.7, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[1.4, 24]} />
+      <mesh position={[-16.9, 0.05, 1]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1.3, 24]} />
         <meshStandardMaterial color="#d9d5c6" roughness={0.95} />
       </mesh>
-      <mesh position={[4, 0.1, -14.2]} rotation={[0, 2.02, 0]}>
-        <boxGeometry args={[3.6, 0.14, 1.8]} />
-        <meshStandardMaterial color="#c7c1b2" roughness={0.85} />
+      <mesh position={[-8.2, 0.05, 0.9]} rotation={[-Math.PI / 2, 0, -0.05]}>
+        <planeGeometry args={[7.5, 1.5]} />
+        <meshStandardMaterial color="#d9d5c6" roughness={0.95} />
       </mesh>
 
-      <mesh geometry={ringGeometry} position={[0, 0, 0]} castShadow={preset.shadows} receiveShadow={preset.shadows}>
+      <mesh geometry={ringGeometry} position={[ringCentre[0], 0, ringCentre[1]]} castShadow={preset.shadows} receiveShadow={preset.shadows}>
         <meshStandardMaterial color="#c2cdc9" roughness={0.72} />
       </mesh>
 
-      <mesh position={[-0.5, 0.045, -14.2]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[32, 2.4]} />
-        <meshStandardMaterial color="#77827e" roughness={0.9} />
-      </mesh>
-
-      <mesh position={[0, 0.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[ringCentre[0], 0.045, ringCentre[1]]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[2.8, 4.8, lowQuality ? 24 : 48]} />
         <meshStandardMaterial color="#e5e2d5" roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.055, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[ringCentre[0], 0.055, ringCentre[1]]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[2.6, 24]} />
         <meshStandardMaterial color="#72aebd" roughness={lowQuality ? 0.8 : 0.25} transparent={!lowQuality} opacity={lowQuality ? 1 : 0.9} />
-      </mesh>
-
-      <mesh position={[1.6, 0.05, 12.9]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[1.6, 2.4]} />
-        <meshStandardMaterial color="#e5e2d5" roughness={0.95} />
-      </mesh>
-      <mesh position={[-8.5, 0.05, -7.5]} rotation={[-Math.PI / 2, 0, 0.6]}>
-        <planeGeometry args={[7, 0.8]} />
-        <meshStandardMaterial color="#e5e2d5" roughness={0.95} />
       </mesh>
 
       <Instances limit={preset.treeCount} castShadow={preset.shadows}>
@@ -195,19 +177,19 @@ export function Landscape({ reducedMotion, quality }: { reducedMotion: boolean; 
 export function SportsFacilities() {
   return (
     <group>
-      <mesh position={[-8.8, 0.12, -6]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[-11.3, 0.12, -2.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[3.4, 4.6]} />
         <meshStandardMaterial color="#6f8f6f" roughness={0.95} />
       </mesh>
-      <mesh position={[-5, 0.13, -7]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[-10.6, 0.13, 3.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[3.4, 4.6]} />
         <meshStandardMaterial color="#78977d" roughness={0.9} />
       </mesh>
-      <mesh position={[-4.5, 0.14, 11.5]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[-5, 0.14, 13.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[1.8, 2.4, 32]} />
         <meshStandardMaterial color="#b57c65" roughness={0.9} />
       </mesh>
-      <mesh position={[-4.5, 0.16, 11.5]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[-5, 0.16, 13.8]} rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[1.7, 32]} />
         <meshStandardMaterial color="#759a6b" roughness={0.95} />
       </mesh>

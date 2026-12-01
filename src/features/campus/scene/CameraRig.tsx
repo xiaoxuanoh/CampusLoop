@@ -1,12 +1,16 @@
-import { MapControls } from '@react-three/drei'
+import { OrbitControls } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
-import { MathUtils, TOUCH } from 'three'
-import type { MapControls as MapControlsImpl } from 'three-stdlib'
+import { MathUtils, MOUSE, TOUCH } from 'three'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { SceneQuality } from '../sceneQuality'
 
-const defaultPosition: [number, number, number] = [14, 26, 23]
-const defaultTarget: [number, number, number] = [-4, 0, 1.5]
+// Default framing matches the satellite orientation: living quarters on the
+// left (west), teaching ring on the right (east), north edge at the top.
+// Portrait screens start higher and further back so the whole campus fits.
+const defaultPosition: [number, number, number] = [-3, 32, 34]
+const portraitPosition: [number, number, number] = [-3, 52, 47]
+const defaultTarget: [number, number, number] = [-3, 0, -1]
 
 type CameraRigProps = {
   resetKey: number
@@ -15,11 +19,12 @@ type CameraRigProps = {
 }
 
 export function CameraRig({ resetKey, reducedMotion, quality }: CameraRigProps) {
-  const controls = useRef<MapControlsImpl>(null)
+  const controls = useRef<OrbitControlsImpl>(null)
   const camera = useThree((state) => state.camera)
 
   useEffect(() => {
-    camera.position.set(...defaultPosition)
+    const portrait = window.innerWidth < window.innerHeight
+    camera.position.set(...(portrait ? portraitPosition : defaultPosition))
     if (controls.current) {
       controls.current.target.set(...defaultTarget)
       controls.current.update()
@@ -28,28 +33,27 @@ export function CameraRig({ resetKey, reducedMotion, quality }: CameraRigProps) 
 
   useFrame(() => {
     if (!controls.current) return
-    controls.current.target.x = MathUtils.clamp(controls.current.target.x, -18, 6)
+    controls.current.target.x = MathUtils.clamp(controls.current.target.x, -26, 12)
     controls.current.target.y = 0
-    controls.current.target.z = MathUtils.clamp(controls.current.target.z, -9, 9)
+    controls.current.target.z = MathUtils.clamp(controls.current.target.z, -15, 14)
     controls.current.update()
   })
 
   return (
-    <MapControls
+    <OrbitControls
       ref={controls}
       makeDefault
       enableDamping={!reducedMotion && quality === 'balanced'}
       dampingFactor={0.08}
-      minDistance={20}
-      maxDistance={64}
+      minDistance={18}
+      maxDistance={100}
       minPolarAngle={Math.PI / 6}
       maxPolarAngle={Math.PI / 2.45}
-      minAzimuthAngle={-Math.PI / 3}
-      maxAzimuthAngle={Math.PI / 3}
       panSpeed={0.7}
       rotateSpeed={0.55}
       zoomSpeed={0.75}
-      touches={{ ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_PAN }}
+      mouseButtons={{ LEFT: MOUSE.ROTATE, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN }}
+      touches={{ ONE: TOUCH.ROTATE, TWO: TOUCH.DOLLY_PAN }}
     />
   )
 }

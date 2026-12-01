@@ -9,8 +9,14 @@ export type CampusLocation = {
   units?: string
   hours?: string
   statusNote?: string
-  form?: 'box' | 'u' | 'cylinder' | 'stadium'
+  form?: 'box' | 'u' | 'cylinder' | 'stadium' | 'arc'
   rotation?: number
+  arc?: {
+    centre: [number, number]
+    span: number
+    innerRadius: number
+    outerRadius: number
+  }
   position: [number, number, number]
   size: [number, number, number]
   colour: string

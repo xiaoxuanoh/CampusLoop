@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { Color, DoubleSide, MathUtils } from 'three'
+import { Color, DoubleSide, ExtrudeGeometry, MathUtils, Shape } from 'three'
 import type { MeshStandardMaterial } from 'three'
 import type { CampusLocation } from '../../../types/campus'
 
@@ -18,7 +18,30 @@ type BuildingProps = {
   onSelect: (locationId: string) => void
 }
 
-const wingThickness = 1.3
+function useArcGeometry(location: CampusLocation, height: number, lowQuality: boolean) {
+  return useMemo(() => {
+    const arc = location.arc
+    if (!arc) return null
+    const [cx, cz] = arc.centre
+    const [px, , pz] = location.position
+    const midAngle = Math.atan2(px - cx, pz - cz)
+    const half = arc.span / 2
+    const segments = lowQuality ? 14 : 28
+    const sector = (innerRadius: number, outerRadius: number, depth: number) => {
+      const shape = new Shape()
+      shape.absarc(0, 0, outerRadius, -half, half, false)
+      shape.absarc(0, 0, innerRadius, half, -half, true)
+      const geometry = new ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: segments })
+      geometry.rotateX(-Math.PI / 2) // stands on y 0..depth
+      geometry.rotateY(midAngle - Math.PI / 2) // sector centred on the building's own bearing
+      return geometry
+    }
+    const body = sector(arc.innerRadius, arc.outerRadius, height)
+    const roof = sector(arc.innerRadius - 0.08, arc.outerRadius + 0.16, 0.2)
+    roof.translate(0, height, 0)
+    return { body, roof, midAngle, half, offset: [cx - px, cz - pz] as [number, number] }
+  }, [location, height, lowQuality])
+}
 
 function useWindowMaterial(
   windowColour: string,
@@ -95,34 +118,7 @@ export function Building({
   )
 
   const trimColour = dimmed ? 0.45 : 1
-
-  const uWing = (key: string, barWidth: number, barDepth: number, x: number, z: number, withGlass: boolean) => (
-    <group key={key} position={[x, 0, z]}>
-      <mesh castShadow={!lowQuality} receiveShadow={!lowQuality}>
-        <boxGeometry args={[barWidth, height, barDepth]} />
-        {bodyMaterial}
-      </mesh>
-      <mesh position={[0, height / 2 + 0.1, 0]} castShadow={!lowQuality}>
-        <boxGeometry args={[barWidth * 0.86, 0.2, barDepth * 0.86]} />
-        <meshStandardMaterial color="#71817d" metalness={0.35} roughness={0.5} transparent={dimmed} opacity={trimColour} />
-      </mesh>
-      {withGlass && (
-        <mesh position={[0, -height * 0.05, barDepth / 2 + 0.015]}>
-          <boxGeometry args={[barWidth * 0.72, glassHeight, 0.04]} />
-          <meshStandardMaterial
-            ref={glassMaterial}
-            color="#72919a"
-            metalness={0.35}
-            roughness={0.25}
-            emissive="#ffd58a"
-            emissiveIntensity={0}
-            transparent={dimmed}
-            opacity={dimmed ? 0.4 : 1}
-          />
-        </mesh>
-      )}
-    </group>
-  )
+  const arc = useArcGeometry(location, height, lowQuality)
 
   return (
     <group
@@ -193,16 +189,51 @@ export function Building({
         </>
       )}
 
-      {form === 'u' && (
-        <>
-          {uWing('back', width, wingThickness, 0, -depth / 2 + wingThickness / 2, true)}
-          {uWing('wing-left', wingThickness, depth, -width / 2 + wingThickness / 2, 0, false)}
-          {uWing('wing-right', wingThickness, depth, width / 2 - wingThickness / 2, 0, false)}
-          <mesh position={[0, -height / 2 + 0.08, depth / 2 - 0.1]}>
-            <boxGeometry args={[width * 0.5, 0.16, 0.35]} />
+      {form === 'arc' && arc && location.arc && (
+        <group position={[arc.offset[0], 0, arc.offset[1]]}>
+          <mesh geometry={arc.body} castShadow={!lowQuality} receiveShadow={!lowQuality}>
+            {bodyMaterial}
+          </mesh>
+          <mesh geometry={arc.roof} castShadow={!lowQuality}>
+            <meshStandardMaterial color="#71817d" metalness={0.35} roughness={0.5} transparent={dimmed} opacity={trimColour} />
+          </mesh>
+          <mesh position={[0, height * 0.45, 0]}>
+            <cylinderGeometry
+              args={[
+                location.arc.outerRadius + 0.03,
+                location.arc.outerRadius + 0.03,
+                glassHeight,
+                Math.max(8, Math.round(location.arc.span * (lowQuality ? 12 : 24))),
+                1,
+                true,
+                arc.midAngle - arc.half + 0.05,
+                location.arc.span - 0.1,
+              ]}
+            />
+            <meshStandardMaterial
+              ref={glassMaterial}
+              color="#72919a"
+              metalness={0.35}
+              roughness={0.25}
+              emissive="#ffd58a"
+              emissiveIntensity={0}
+              transparent={dimmed}
+              opacity={dimmed ? 0.4 : 1}
+              side={DoubleSide}
+            />
+          </mesh>
+          <mesh
+            position={[
+              Math.sin(arc.midAngle) * (location.arc.outerRadius + 0.6),
+              0.07,
+              Math.cos(arc.midAngle) * (location.arc.outerRadius + 0.6),
+            ]}
+            rotation={[0, arc.midAngle, 0]}
+          >
+            <boxGeometry args={[1.7, 0.14, 1]} />
             <meshStandardMaterial color="#e5e8e3" roughness={0.85} transparent={dimmed} opacity={dimmed ? 0.45 : 1} />
           </mesh>
-        </>
+        </group>
       )}
 
       {highlighted && (

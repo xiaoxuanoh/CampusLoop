@@ -45,13 +45,14 @@ export default function CampusScene({
   const navigationLocation = locations.find((location) => location.id === navigationLocationId)
   const preset = sceneQualityPresets[quality]
   const lowPower = quality === 'low'
+  const portrait = window.innerWidth < window.innerHeight
 
   return (
     <Canvas
       shadows={preset.shadows}
       dpr={preset.dpr}
       frameloop={reducedMotion || lowPower ? 'demand' : 'always'}
-      camera={{ position: [14, 26, 23], fov: 42 }}
+      camera={{ position: portrait ? [-3, 52, 47] : [-3, 32, 34], fov: portrait ? 75 : 42 }}
       gl={{ antialias: preset.antialias, powerPreference: lowPower ? 'low-power' : 'high-performance' }}
       data-lighting-phase={lighting.phase}
       data-window-lighting={lighting.windowIntensity > 0 ? 'on' : 'off'}

@@ -285,7 +285,7 @@ export function CampusPage() {
             {pickupMode
               ? 'Illustrative public pickup candidates · Exact landmarks and approval require confirmation'
               : mode === 'scene'
-                ? 'Drag to pan · Scroll or pinch to zoom · Select a building for details'
+                ? 'Drag to orbit · Right-drag to pan · Scroll or pinch to zoom · Select a building for details'
                 : 'No 3D interaction is required for campus information.'}
             {mode === 'scene' && sceneQuality === 'low' ? ' Low-power mobile view; text lists retain all choices.' : ''}
           </p>

@@ -1223,3 +1223,25 @@ Owner re-review of the corrected map; then user testing can proceed.
 ### Next action
 
 Owner re-review; then user testing.
+
+## 2026-12-01 (fourth round) — Satellite-layout rebuild: curved colleges, boundary river, orbit camera
+
+### What changed
+
+- Colleges A–G rebuilt from box-composed U-shapes into smooth curved arc extrusions (annular sectors) hugging the outer rim of the Learning Mall ring, opening outward — matching the real XEC crescent terraces and removing the abstract sharp-cornered look the owner flagged. Each arc keeps its curved glass band, roof trim, and a small entrance pad.
+- Scene re-anchored to the owner's Amap satellite layout, left to right: living quarters (two rough columns west of the river, numbering 3/4 north, 2/6 middle, 1/5 south per the annotated map) → winding river → sports courts → teaching ring. The river is now a single smooth Catmull-Rom spline ribbon wrapping the campus on the west, north, and east edges (no longer a Y cutting through the interior); the bridge crosses the west branch near the courts; M and S sit north of the ring; the small sports ground is southwest.
+- Camera switched from bounded MapControls (pan-only, ±60° azimuth) to full OrbitControls: left-drag/touch orbits freely, right-drag pans, wheel/pinch zooms. Default framing matches the satellite orientation (dorms left, north up); portrait screens load a wider 75° field of view from further back so the whole campus fits.
+- All 14 pickup candidates repositioned to the new outward-facing arc entrances and dorm entrances facing the river; the simulated route now starts from the bridge plaza; the Home preview card's dorm numbering corrected to the annotated map; the scene caption updated ("Drag to orbit · Right-drag to pan …").
+
+### Decisions
+
+- Owner asked for the closest feasible replication of the satellite map (arrangement and adjacency, not photorealism), smooth non-abstract building forms, maximum interactivity including free rotation, and confirmed the river should border the campus rather than cross it.
+
+### Tests and checks
+
+- `npm run lint` and `npm run build` pass (scene chunk ≈973 kB; documented large-chunk warning unchanged).
+- Headless-Chrome passes on the production preview: desktop day/golden-hour/night screenshots compared against the satellite and guidebook references; Building D selection panel and simulated route regression; pickup mode with all 14 labels; orbit caption present; no "Learning Mall" text anywhere; 21 list locations; zero console errors. A cache-disabled fresh-load 390 px mobile pass verified the portrait field of view frames the entire campus.
+
+### Next action
+
+Owner re-review of the rebuilt map (hard-refresh http://localhost:4173/); then user testing can proceed.

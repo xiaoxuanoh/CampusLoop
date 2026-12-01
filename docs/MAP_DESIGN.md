@@ -8,7 +8,7 @@ The scene layout and building uses are based on the official XEC campus guideboo
 
 ## 2. Scene and art direction
 
-The owner-approved style is the middle ground between plain boxes and distinctive architecture: simplified materials, but silhouette-level forms that match the real campus — a legible central ring, U-shaped college wings, a round administrative drum, slab-like living-quarters blocks, and a canal with a bridge.
+The owner-approved style is the middle ground between plain boxes and distinctive architecture: simplified materials, but silhouette-level forms that match the real campus — a legible central ring, smooth curved college wings hugging the ring, a round administrative drum, slab-like living-quarters blocks, and a winding boundary river with a bridge. The owner then directed the scene to follow the satellite-map arrangement as closely as the stylised style allows: living quarters first (west), then the river, then the teaching ring (east).
 
 Use simplified three-dimensional building masses with recognisable relative positions, varied roof/facade forms where supported by references, and a coherent campus-scale composition. Materials may suggest concrete, glass, metal, water, and vegetation without expensive physically accurate simulation.
 
@@ -27,7 +27,7 @@ Do not let animation obscure labels or imply real-time campus activity. Reduced-
 
 ### Confirmed layout (official guidebook, 2023)
 
-The campus core is a large circular **Learning Mall ring** with U-shaped college buildings arranged around it, matching the HPP Architects "horseshoe ring" design. The ring is deliberately large: its band overlaps the closed (turning) end of each college so the colleges appear to sit on and cross the ring, which acts as the connecting channel between them — as in the satellite references. The colleges' U-shaped atriums open **outward** (away from the ring), as shown in the official guidebook maps. Inside the ring are the Administrative Services Centre (round drum, **H**, east) and the Students Centre (**J**, west) around a central water garden. North of the ring are the Multifunctional Hall (**M**) and, in the NW corner, the indoor stadium (**S**) with outdoor courts and a small sports ground. The main gate is at the south (**A**). Student living quarters are a separate scattered cluster **southwest across the river**, numbered 1–6 in common student usage (official names unconfirmed), reached by a bridge.
+The campus follows the owner-provided satellite arrangement. Left to right (west to east): the student living quarters are a scattered cluster of six slab blocks **west of the river** (numbered 1–6 in common student usage; official names unconfirmed), arranged in two rough columns — 3/4 north, 2/6 middle, 1/5 south — per the owner-annotated map. The **river** is one continuous winding band that wraps the campus on three sides: up the west edge between the living quarters and the teaching area, along the north edge past the stadium and hall, and out down the east side; a bridge near the sports courts links the two districts. The campus core is a large circular **Learning Mall ring** with seven smooth curved college buildings (A–G) arcing around its outer rim, opening outward, matching the HPP Architects "horseshoe ring" design; each college's inner edge overlaps the ring band so the ring reads as the connecting channel, as in the satellite references. Inside the ring are the Administrative Services Centre (round drum, **H**, east) and the Students Centre (**J**, west) around a central water garden. North of the ring are the Multifunctional Hall (**M**) and the indoor stadium (**S**); outdoor courts sit between the west river and the ring, and a small sports ground lies southwest of the ring.
 
 The ring is unlabelled scene geometry, not a named location: fixtures use only officially lettered buildings so no unofficial name (e.g. "LM") is implied.
 
@@ -38,11 +38,11 @@ Reference copies are kept in `docs/reference/`: `xec-guidebook-campus-map.jpg` (
 | Group | Content | Information status |
 | --- | --- | --- |
 | Ring | Learning Mall teaching ring (unlabelled scene geometry) | Confirmed from the official guidebook; simplified ring geometry; not presented as a named location. |
-| Primary buildings | Buildings A–G (U-shaped wings around the ring, atriums opening outward) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
+| Primary buildings | Buildings A–G (smooth curved wings arcing around the ring, opening outward) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
 | Additional/shared | H (Administrative Services Centre), J (Students Centre), M (Multifunctional Hall) | Confirmed from the official guidebook. |
-| Residential | Living Quarters Buildings 1–6, off-campus southwest across the river | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
-| Sports | Stadium (S), outdoor courts, sports ground by the river | Confirmed from the official guidebook; gym/fitness details require confirmation. |
-| Landscape/circulation | Y-shaped river flowing northwest→southeast with bridge, Taicang Avenue (north), roads, paths, gardens, central water garden | Simplified three-segment geometry following the guidebook/Amap layout: a branch crosses the campus interior through the ring area and exits northeast while the main flow continues southeast past Block A; not measured geometry. |
+| Residential | Living Quarters Buildings 1–6, a scattered two-column cluster west of the river | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
+| Sports | Stadium (S), outdoor courts between the west river and the ring, sports ground southwest of the ring | Confirmed from the official guidebook; gym/fitness details require confirmation. |
+| Landscape/circulation | Winding boundary river wrapping west, north, and east edges with a bridge near the courts, roads, paths, gardens, central water garden | Simplified single-spline ribbon geometry following the satellite arrangement (river borders the campus instead of entering it); not measured geometry. |
 | Activities | Example events attached to structured campus locations | Event data is fictional/prototype-only; host building identities are confirmed. |
 | Pickup | Candidate points at Buildings A–H and Living Quarters Buildings 1–6 | Illustrative candidates only; approval and exact landmarks require confirmation. |
 
@@ -52,9 +52,9 @@ The previously used example label “D Building — Library · AIAC · IoT” is
 
 ### Controls
 
-- Drag to pan; wheel or controls to zoom on laptop.
-- Touch drag and pinch zoom on mobile.
-- Controlled rotation and camera tilt through explicit controls and supported gestures.
+- Drag to orbit; right-drag to pan; wheel or pinch to zoom on laptop and mobile.
+- Touch drag orbits and pinch zooms; two-finger drag pans.
+- Rotation is free in azimuth so users can orient the view any way they want; the default framing matches the satellite orientation (living quarters left/west, ring right/east, north at the top).
 - A persistent Reset view button restores the default target, bearing, tilt, and zoom.
 - Search selection may smoothly focus a location; reduced-motion mode focuses immediately.
 
@@ -62,11 +62,11 @@ The previously used example label “D Building — Library · AIAC · IoT” is
 
 - Restrict panning to a campus-centred bounding area with limited padding.
 - Set minimum/maximum zoom so users cannot enter geometry or lose the whole campus context.
-- Constrain tilt and rotation to useful ranges; avoid uncontrolled free-flight.
+- Constrain tilt to useful ranges (no going below ground); azimuth rotation is unconstrained per the owner's interaction request.
 - Keep the scene’s ground orientation understandable and preserve a reset route at all times.
 - Clamp focus transitions and prevent selected objects from moving off-screen unexpectedly.
 
-The ring-layout limits are: default camera position (14, 26, 23) with target (−4, 0, 1.5), target X clamped to −18…6 and Z to −9…9, camera distance 20–64, polar angle 30°–73.5°, and azimuth ±60°. These are prototype controls chosen to frame both the campus ring and the living-quarters block, not campus measurements. Retune them if the confirmed geometry requires different framing.
+The current limits are: default camera position (−3, 32, 34) (portrait screens: (−3, 52, 47) with a wider 75° field of view) targeting (−3, 0, −1), target X clamped to −26…12 and Z to −15…14, camera distance 18–100, polar angle 30°–73.5°, and free azimuth. These are prototype controls chosen to frame the whole campus in both orientations, not campus measurements. Retune them if the confirmed geometry requires different framing.
 
 ## 5. Labels and selection
 
@@ -127,7 +127,7 @@ When active:
 
 A building-wide marker is not sufficient. Dormitory points must remain at public entrances or receptions. Never display room numbers, private residential locations, live user positions, or inferred movements. Example points cannot be called “approved” until the relevant approval/source is established; until then label them as illustrative candidates.
 
-Stage 10 implements fourteen shared `illustrativeCandidate` records with explicit scene positions at the guidebook-named entrances (A south main gate, B south, C northeast, D north reception, E north, F northeast, G entrance, H north, and the six living-quarters public entrances). Pickup mode dims ordinary buildings/labels, displays prominent 3D markers and projected text labels, and offers the same fourteen choices semantically. Marker and text selection share one details panel. Eligible active transactions can accept a candidate and return to Messages, where the same entity appears in the location card and record.
+Stage 10 implements fourteen shared `illustrativeCandidate` records with explicit scene positions at outward-facing entrances on each college arc (A south, B southeast, C east, D north reception, E north, F west, G southwest, H north) and the six living-quarters public entrances facing the river. Pickup mode dims ordinary buildings/labels, displays prominent 3D markers and projected text labels, and offers the same fourteen choices semantically. Marker and text selection share one details panel. Eligible active transactions can accept a candidate and return to Messages, where the same entity appears in the location card and record.
 
 ## 9. Real-time lighting and manual preview
 
@@ -206,7 +206,7 @@ The layout, building letters, and building uses now come from the official XEC c
 - Uses of Building F beyond the confirmed Zemo Cafe.
 - Official names of Living Quarters Buildings 1–6.
 - Gym/fitness facility details.
-- Measured river/canal geometry; the scene uses a simplified three-segment Y-shaped river.
+- Measured river/canal geometry; the scene uses a simplified single-spline boundary river.
 - Exact safe/public pickup landmarks and what “approved” means operationally.
 - Suitable photographs/illustrations and their usage permissions.
 - Required depth and accuracy of the simulated navigation path.

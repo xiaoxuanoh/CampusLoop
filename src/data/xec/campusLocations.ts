@@ -1,12 +1,7 @@
 import type { CampusLocation } from '../../types/campus'
+import { fromAerial, ringCentre } from './campusSitePlan'
 
 const guidebook = 'Official XEC campus guidebook (xjtlu.edu.cn, 2023)'
-
-/** Centre of the Learning Mall ring; the seven colleges arc around it. */
-export const ringCentre: [number, number] = [3, 0]
-
-const collegeInnerRadius = 7.5
-const collegeOuterRadius = 11.1
 
 function location(
   status: CampusLocation['confirmationStatus'],
@@ -21,35 +16,31 @@ function confirmed(
   return location('confirmed', { ...data, source: guidebook })
 }
 
-function facingCentre(x: number, z: number) {
-  return Math.atan2(ringCentre[0] - x, ringCentre[1] - z)
+function atGround(point: readonly [number, number], height: number): CampusLocation['position'] {
+  const [x, z] = fromAerial(point)
+  return [x, height / 2, z]
 }
 
-/**
- * Curved college slab on the outer rim of the ring, opening outward.
- * angleDeg is measured from due south towards due east, matching the
- * guidebook arrangement (A south, then B–G counterclockwise).
- */
+// A–G encircle the site. The open sides and the two wings project beyond the ring.
 function college(
-  data: Omit<CampusLocation, 'organisationId' | 'confirmationStatus' | 'source' | 'form' | 'position' | 'rotation' | 'arc' | 'size'>,
+  data: Omit<CampusLocation, 'organisationId' | 'confirmationStatus' | 'source' | 'form' | 'position' | 'rotation' | 'size'>,
   angleDeg: number,
-  chordWidth: number,
+  width: number,
   height: number,
 ): CampusLocation {
   const angle = (angleDeg * Math.PI) / 180
-  const rMid = (collegeInnerRadius + collegeOuterRadius) / 2
-  const span = 2 * Math.asin(chordWidth / 2 / rMid)
-  return confirmed({
+  const radius = 6.85
+  return location(data.statusNote ? 'unconfirmed' : 'confirmed', {
     ...data,
-    form: 'arc',
-    position: [ringCentre[0] + rMid * Math.sin(angle), 0, ringCentre[1] + rMid * Math.cos(angle)],
-    size: [chordWidth, height, collegeOuterRadius - collegeInnerRadius],
-    arc: {
-      centre: ringCentre,
-      span,
-      innerRadius: collegeInnerRadius,
-      outerRadius: collegeOuterRadius,
-    },
+    source: guidebook,
+    form: 'u',
+    rotation: angle,
+    position: [
+      ringCentre[0] + radius * Math.sin(angle),
+      height / 2,
+      ringCentre[1] + radius * Math.cos(angle),
+    ],
+    size: [width, height, 3.55],
   })
 }
 
@@ -61,7 +52,7 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of Intelligent Manufacturing Ecosystem · School of Robotics · School of CHIPS · School of Languages · Canteen (Life of Hope, A-0001)',
     colour: '#c9d4d0',
-  }, 0, 5.6, 2.7),
+  }, 3, 4.4, 2.7),
   college({
     id: 'xec-building-b',
     name: 'Building B',
@@ -69,7 +60,7 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'Scholars Space · Canteen (1F, 4–5F)',
     colour: '#b7c8c4',
-  }, 51, 5.4, 2.5),
+  }, 60, 4.2, 2.5),
   college({
     id: 'xec-building-c',
     name: 'Building C',
@@ -77,7 +68,7 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'Entrepreneurship and Enterprise Hub · Career Centre · Counselling Centre · Shared Workspace (1F)',
     colour: '#d4d9d2',
-  }, 103, 5, 2.1),
+  }, 111, 3.8, 2.1),
   college({
     id: 'xec-building-d',
     name: 'Building D',
@@ -85,7 +76,7 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of AI and Advanced Computing · School of Internet of Things · Library',
     colour: '#b8cdd2',
-  }, 154, 5.8, 2.9),
+  }, 168, 4.4, 2.9),
   college({
     id: 'xec-building-e',
     name: 'Building E',
@@ -93,27 +84,17 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of Intelligent Finance and Business · EEH staff offices · Meaning Mart convenience store (E-1008) · Express station (E-1012)',
     colour: '#ccd3c4',
-  }, 206, 5.6, 2.7),
-  location('unconfirmed', {
+  }, 212, 4.1, 2.7),
+  college({
     id: 'xec-building-f',
     name: 'Building F',
     shortLabel: 'F',
     kind: 'academic',
-    source: guidebook,
     units: 'Zemo Cafe (F-1005) · Other uses not listed in the guidebook',
     hours: 'Zemo Cafe 8:00–20:00 (Mon–Sat)',
     statusNote: 'Zemo Cafe confirmed from the official guidebook; other building uses require confirmation',
-    form: 'arc',
-    position: [ringCentre[0] + 9.3 * Math.sin((257 * Math.PI) / 180), 0, ringCentre[1] + 9.3 * Math.cos((257 * Math.PI) / 180)],
-    size: [5.2, 2.4, collegeOuterRadius - collegeInnerRadius],
     colour: '#c8c2b8',
-    arc: {
-      centre: ringCentre,
-      span: 2 * Math.asin(5.2 / 2 / 9.3),
-      innerRadius: collegeInnerRadius,
-      outerRadius: collegeOuterRadius,
-    },
-  }),
+  }, 251, 4.1, 2.4),
   college({
     id: 'xec-building-g',
     name: 'Building G',
@@ -121,7 +102,7 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'academic',
     units: 'School of Cultural Technology',
     colour: '#bfcbd3',
-  }, 309, 5.2, 2.3),
+  }, 321, 4.1, 2.3),
   confirmed({
     id: 'xec-building-h',
     name: 'Building H',
@@ -129,8 +110,8 @@ export const xecCampusLocations: CampusLocation[] = [
     kind: 'shared',
     units: 'Administrative Services Centre',
     form: 'cylinder',
-    position: [6, 1.2, -0.5],
-    size: [3.8, 2.4, 3.8],
+    position: atGround([834, 420], 2.0),
+    size: [2.9, 2.0, 3.5],
     colour: '#d0c8bf',
   }),
   confirmed({
@@ -139,9 +120,9 @@ export const xecCampusLocations: CampusLocation[] = [
     shortLabel: 'J',
     kind: 'shared',
     units: 'Students Centre',
-    rotation: facingCentre(-1.6, -1.5),
-    position: [-1.6, 0.8, -1.5],
-    size: [3.4, 1.6, 2.6],
+    form: 'cylinder',
+    position: atGround([805, 523], 1.55),
+    size: [2.4, 1.55, 2.6],
     colour: '#c4cec7',
   }),
   confirmed({
@@ -150,8 +131,9 @@ export const xecCampusLocations: CampusLocation[] = [
     shortLabel: 'M',
     kind: 'shared',
     units: 'Multifunctional Hall',
-    position: [5.5, 1.1, -12.4],
-    size: [4.2, 2.2, 3.2],
+    rotation: 0.48,
+    position: atGround([606, 313], 2.2),
+    size: [5.2, 2.2, 3.7],
     colour: '#c9d5ce',
   }),
   confirmed({
@@ -160,47 +142,46 @@ export const xecCampusLocations: CampusLocation[] = [
     shortLabel: 'S',
     kind: 'sports',
     units: 'Indoor stadium',
-    form: 'stadium',
-    rotation: 0.15,
-    position: [-5, 1.2, -12],
-    size: [5, 2.4, 4],
+    rotation: -0.43,
+    position: atGround([542, 402], 2.6),
+    size: [5.4, 2.6, 7.0],
     colour: '#b9c4c1',
   }),
 ]
 
-// Living quarters sit west of the river, arranged in two rough columns
-// (north: D3/D4, middle: D2/D6, south: D1/D5) per the annotated campus map.
-const dormPositions: [number, number, number][] = [
-  [-21.5, 1.5, 4],
-  [-20, 1.5, -3],
-  [-21, 1.5, -10],
-  [-25.5, 1.5, -8.5],
-  [-25.5, 1.5, 6],
-  [-24, 1.5, -1],
-]
+// The owner annotation identifies 1–4 along the northern edge of the parcel,
+// with 5 and 6 on its canal side. The long façades follow the diagonal site.
+const dormFootprints = [
+  { centre: [99, 613], width: 5.4, depth: 2.2, rotation: 0.56 },
+  { centre: [179, 565], width: 4.2, depth: 2.2, rotation: 0.48 },
+  { centre: [255, 522], width: 4.7, depth: 2.3, rotation: 0.53 },
+  { centre: [325, 481], width: 4.3, depth: 2.3, rotation: 0.45 },
+  { centre: [143, 653], width: 5.0, depth: 2.2, rotation: 0.52 },
+  { centre: [219, 610], width: 4.3, depth: 2.2, rotation: 0.51 },
+] as const
 
-const dormRotations = [0.1, 0.2, 0.12, -0.1, -0.15, -0.2]
-
-export const xecDormitories: CampusLocation[] = [1, 2, 3, 4, 5, 6].map((number) =>
-  location('unconfirmed', {
+export const xecDormitories: CampusLocation[] = dormFootprints.map(({ centre, width, depth, rotation }, index) => {
+  const number = index + 1
+  return location('unconfirmed', {
     id: `xec-dormitory-${number}`,
     name: `Living Quarters Building ${number}`,
     shortLabel: `D${number}`,
     kind: 'residential',
     units: 'Student living quarters · Official building names unconfirmed',
     statusNote: 'Numbering is common student usage; official names require confirmation',
-    position: dormPositions[number - 1],
-    rotation: dormRotations[number - 1],
-    size: [3.4, 3, 2.4],
+    position: atGround(centre, 3),
+    rotation,
+    entranceSide: index < 4 ? 1 : -1,
+    size: [width, 3, depth],
     colour: '#d7cbbd',
-  }),
-)
+  })
+})
 
 export const campusListLocations = [
   ...xecCampusLocations,
   ...xecDormitories,
   { id: 'xec-gym', name: 'Fitness and gym facilities · Details require confirmation', kind: 'sports' },
   { id: 'xec-outdoor-sports', name: 'Outdoor courts and sports ground', kind: 'sports' },
-  { id: 'xec-river', name: 'River, bridge, and riverside paths · Simplified landscape', kind: 'landscape' },
+  { id: 'xec-river', name: 'Canal, bridges, and riverside paths · Simplified landscape', kind: 'landscape' },
   { id: 'xec-paths', name: 'Roads, gardens, and open spaces', kind: 'landscape' },
 ] as const

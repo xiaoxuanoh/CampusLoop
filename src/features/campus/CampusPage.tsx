@@ -146,8 +146,7 @@ export function CampusPage() {
           <p className="eyebrow">XEC campus · Stylised from the official layout</p>
           <h1>Explore campus</h1>
           <p>
-            Select a labelled building or use the text results. Building layout and uses are
-            from the official campus guidebook; dormitory official names, some building
+            Select a labelled building or use the text results. The map follows XJTLU’s campus map and satellite imagery; dormitory official names, some building
             details, and exact pickup landmarks require confirmation.
           </p>
         </div>
@@ -316,7 +315,7 @@ export function CampusPage() {
             <p className="card-note" role="status">
               {pickupMode
                 ? `${pickupResults.length} candidate${pickupResults.length === 1 ? '' : 's'} · Illustrative, not approved landmarks`
-                : `${results.length} locations · Building layout confirmed from the official XEC guidebook`}
+                : `${results.length} locations · Approximate layout based on XJTLU maps and satellite imagery`}
             </p>
             {pickupMode ? (
               pickupResults.length > 0 ? (

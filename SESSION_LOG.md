@@ -1245,3 +1245,41 @@ Owner re-review; then user testing.
 ### Next action
 
 Owner re-review of the rebuilt map (hard-refresh http://localhost:4173/); then user testing can proceed.
+
+## 2026-12-08 — Handoff verification and map review preview
+
+- Checked the handoff from a clean `main` at `ccc1471`. `git log origin/main..main` returned no commits.
+- Ran `npm run lint` and `npm run build` successfully. Vite reported the documented large-chunk warning for the 972.93 kB lazy campus scene.
+- Reused the existing localhost listener on port 4173 after verifying its CampusLoop HTML matched the fresh production build and returned HTTP 200. The browser regression harness was not rerun during this handoff.
+- Appended this entry as the sole tracked change. Owner review of the rebuilt map is still pending. After approval, use `docs/USER_TESTING.md` for facilitated sessions. Campus-fact confirmations remain tracked in `docs/OPEN_QUESTIONS.md`.
+
+## 2026-12-08 — Owner-requested campus imagery comparison
+
+- Visually reviewed north-up Google Maps satellite imagery for XEC Taicang and cross-checked it against the university's published [Taicang campus map](https://www.xjtlu.edu.cn/wp-content/uploads/2025/03/campus-map.jpg), [HPP's project documentation](https://dev.hpp.com/en/projects/xjtlu-campus-taicang/), and the archived Gaode and owner-annotated maps in `docs/reference/`.
+- The imagery shows a diagonal living-quarters parcel west of Fuda Road and along the canal. The water reaches the teaching ring from the west, branches inside it, and continues northeast and south. The university map confirms the branching layout and the footprint relationships for the connected U-shaped teaching buildings, H/J and S/M. The sports ground is a full oval track and pitch southwest of the ring, with separate court groups.
+- Dorm numbering remains based on the owner annotation, with official names still requiring confirmation under OQ-07. No implementation or design decision was made and no application code changed. The owner requested comparison only, so map corrections remain pending.
+
+## 2026-12-08 — Rebuild from the north-up XEC site layout
+
+- Rebuilt the 3D scene from the Google satellite, XJTLU campus map, HPP, and annotated dorm references documented in `docs/MAP_DESIGN.md`. The canal now passes under Fuda Road and branches inside the ring. Added the internal pedestrian crossings, repositioned H/J and S/M, rebuilt A–G as U-shaped wings beneath the elevated unlabelled ring, placed the dorm slabs on their diagonal parcel, and modelled the oval sports ground and adjacent courts.
+- Updated the Home diagram, illustrative pickup positions, and route preview to match. Preserved location and pickup IDs. All candidates remain unapproved, and the dormitory numbering follows the owner annotation. Used approximate scene proportions rather than surveyed footprints or elevations.
+- Retuned fog and responsive framing. A browser reset test exposed residual OrbitControls damping after drag, which is now cleared on reset. The layout check caught two dorm candidates in the canal during development. Their pins and pictured entrance pads now face the public courtyard side. Compact labels suppress overlaps and prioritise the selection.
+- `npm run lint`, `npm run build`, `git diff --check`, and the temporary layout assertions passed. The built lazy scene was 971.96 kB (258.75 kB gzip) with the documented Vite chunk warning. Headless Chrome passed desktop orbit/reset, Building D details and route, pickup mode with all fourteen candidates, night lighting, the text alternative, and a fresh 390 px mobile framing and label-spacing check. Screenshots were visually reviewed. Desktop pickup labels can crowd at nearby dorm entrances. No real-device measurement was taken.
+- Updated the map design, architecture, data model, test plan and open questions alongside the map code. No dependencies were changed. The updated preview is available locally for the owner’s map review before facilitated user testing.
+
+## 2026-12-08 — Two unlabelled canal-side buildings
+
+- Rechecked [Google Maps satellite imagery](https://www.google.com/maps/@31.48219,121.15236,19z/data=!3m1!1e3) and the owner-annotated parcel map. Both show two separate roofs in the D5/D6 row opposite D3 and D4.
+- Added both approximate, low-profile footprints as scenery in the 3D map. Their names and uses require confirmation. No labels, interactive locations, or pickup points were added.
+- Lint, production build, layout assertions, and desktop and 390 px Chrome checks passed. Reviewed the desktop screenshot to confirm both buildings render separately without labels. The documented Vite scene chunk warning remains.
+
+## 2026-12-08 — Living-quarters lane and bridge landing
+
+- Added the paved lane visible between the two building rows in the Google satellite view. Adjusted the approximate dorm placements to leave a continuous gap. Moved the pedestrian bridge landing to the east end of the lane beside the unlabelled building opposite D4.
+- Shared the lane and bridge coordinates with simulated residential routes. Those previews now follow the lane toward the existing public entrance candidate for the selected dorm. Actual road access and pickup approvals remain unconfirmed.
+- Lint, production build, and layout checks passed. The geometry check sampled both edges of the lane and bridge against all eight footprints. Desktop Chrome exercised the simulated D6 route and the existing map flows. The 390 px Chrome check passed and the desktop route screenshot was visually reviewed.
+
+## 2026-12-08 — Owner review and version-control handoff
+
+- The owner approved the revised map after reviewing the dormitory lane and bridge landing, and asked to commit and push the map changes before moving on.
+- Re-ran lint, the production build, the layout assertions, and the whitespace check before committing. All passed. The documented Vite scene chunk warning remains.

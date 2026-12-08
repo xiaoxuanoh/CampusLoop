@@ -99,7 +99,7 @@ interface Building extends OrganisationEntity {
 }
 ```
 
-Living-quarters building names (students say Building 1–6) and Building F's uses beyond the confirmed Zemo Cafe remain unconfirmed until sourced; other building letters, positions, and uses are confirmed from the official campus guidebook. Scene coordinates are not live geolocation.
+Living-quarters building names (students say Building 1–6) and Building F's uses beyond the confirmed Zemo Cafe remain unconfirmed until sourced; campus building letters and documented uses come from the guidebook. The scene positions use approximate north-up aerial proportions and have no connection to live geolocation.
 
 ## 5. Campus facility
 

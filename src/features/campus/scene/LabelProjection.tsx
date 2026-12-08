@@ -37,29 +37,39 @@ export function LabelProjection({
       return element
     }
 
-    for (const [index, location] of locations.entries()) {
-      const element = getElement('data-location-id', location.id)
-      if (!element) continue
-      const [x, y, z] = location.position
-      point.set(x, y + location.size[1] / 2 + 0.7, z).project(camera)
-      const screenX = (point.x * 0.5 + 0.5) * size.width
-      const screenY = (-point.y * 0.5 + 0.5) * size.height
-      const hidden = point.z > 1 || (compact && selectedId !== location.id && index % 2 === 1)
-      element.style.transform = `translate(${screenX}px, ${screenY}px) translate(-50%, -50%)`
-      element.style.visibility = hidden ? 'hidden' : 'visible'
+    const projectLabels = (
+      items: Array<CampusLocation | PickupPoint>,
+      attribute: string,
+      selected: string | null,
+    ) => {
+      const occupied: [number, number][] = []
+      const project = (item: CampusLocation | PickupPoint, index: number) => {
+        const element = getElement(attribute, item.id)
+        if (!element) return
+
+        const [x, y, z] = item.position
+        const labelHeight = 'size' in item ? item.size[1] / 2 + 0.7 : 1.3
+        point.set(x, y + labelHeight, z).project(camera)
+        const screenX = (point.x * 0.5 + 0.5) * size.width
+        const screenY = (-point.y * 0.5 + 0.5) * size.height
+        const overlaps = compact && occupied.some(([left, top]) =>
+          Math.abs(screenX - left) < 36 && Math.abs(screenY - top) < 29)
+        const hidden = point.z > 1 || (compact && item.id !== selected && (index % 2 === 1 || overlaps))
+        if (compact && !hidden) occupied.push([screenX, screenY])
+
+        element.style.transform = `translate(${screenX}px, ${screenY}px) translate(-50%, -50%)`
+        element.style.visibility = hidden ? 'hidden' : 'visible'
+      }
+
+      const selectedItem = compact ? items.find((item) => item.id === selected) : undefined
+      if (selectedItem) project(selectedItem, 0)
+      items.forEach((item, index) => {
+        if (item !== selectedItem) project(item, index)
+      })
     }
 
-    for (const [index, pickup] of pickupPoints.entries()) {
-      const element = getElement('data-pickup-id', pickup.id)
-      if (!element) continue
-      const [x, y, z] = pickup.position
-      point.set(x, y + 1.3, z).project(camera)
-      const screenX = (point.x * 0.5 + 0.5) * size.width
-      const screenY = (-point.y * 0.5 + 0.5) * size.height
-      const hidden = point.z > 1 || (compact && selectedPickupId !== pickup.id && index % 2 === 1)
-      element.style.transform = `translate(${screenX}px, ${screenY}px) translate(-50%, -50%)`
-      element.style.visibility = hidden ? 'hidden' : 'visible'
-    }
+    projectLabels(locations, 'data-location-id', selectedId)
+    projectLabels(pickupPoints, 'data-pickup-id', selectedPickupId)
   })
 
   return null

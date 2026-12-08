@@ -4,11 +4,11 @@
 
 The map is the prototype’s distinctive visual feature: a semi-realistic architectural model of XEC that helps students discover places, activities, and safe public exchange points. It must not look like a basic embedded commercial map, but visual ambition must not compromise orientation, accessibility, or performance.
 
-The scene layout and building uses are based on the official XEC campus guidebook (see §3); geometry is deliberately simplified and non-photorealistic. No photorealism, detailed interiors, photogrammetry, exact indoor navigation, live positioning, or large crowds are in scope.
+The scene layout is based on satellite imagery and XJTLU’s published campus map. Building uses are based on the XEC guidebook. Geometry is deliberately simplified (see §3). No photorealism, detailed interiors, photogrammetry, exact indoor navigation, live positioning, or large crowds are in scope.
 
 ## 2. Scene and art direction
 
-The owner-approved style is the middle ground between plain boxes and distinctive architecture: simplified materials, but silhouette-level forms that match the real campus — a legible central ring, smooth curved college wings hugging the ring, a round administrative drum, slab-like living-quarters blocks, and a winding boundary river with a bridge. The owner then directed the scene to follow the satellite-map arrangement as closely as the stylised style allows: living quarters first (west), then the river, then the teaching ring (east).
+The owner-approved style uses simplified silhouettes and materials to reproduce the relative XEC layout. A continuous elevated ring crosses seven radial U-shaped buildings. The branching canal, diagonal living-quarters parcel, surrounding roads, bridges, and sports facilities provide the main orientation cues.
 
 Use simplified three-dimensional building masses with recognisable relative positions, varied roof/facade forms where supported by references, and a coherent campus-scale composition. Materials may suggest concrete, glass, metal, water, and vegetation without expensive physically accurate simulation.
 
@@ -25,24 +25,24 @@ Do not let animation obscure labels or imply real-time campus activity. Reduced-
 
 ## 3. Campus location inventory
 
-### Confirmed layout (official guidebook, 2023)
+### Source-based layout
 
-The campus follows the owner-provided satellite arrangement. Left to right (west to east): the student living quarters are a scattered cluster of six slab blocks **west of the river** (numbered 1–6 in common student usage; official names unconfirmed), arranged in two rough columns — 3/4 north, 2/6 middle, 1/5 south — per the owner-annotated map. The **river** is one continuous winding band that wraps the campus on three sides: up the west edge between the living quarters and the teaching area, along the north edge past the stadium and hall, and out down the east side; a bridge near the sports courts links the two districts. The campus core is a large circular **Learning Mall ring** with seven smooth curved college buildings (A–G) arcing around its outer rim, opening outward, matching the HPP Architects "horseshoe ring" design; each college's inner edge overlaps the ring band so the ring reads as the connecting channel, as in the satellite references. Inside the ring are the Administrative Services Centre (round drum, **H**, east) and the Students Centre (**J**, west) around a central water garden. North of the ring are the Multifunctional Hall (**M**) and the indoor stadium (**S**); outdoor courts sit between the west river and the ring, and a small sports ground lies southwest of the ring.
+The map uses a north-up coordinate frame traced from [Google Maps satellite imagery](https://www.google.com/maps/@31.4830,121.1536,16z/data=!3m1!1e3), checked against [XJTLU’s published Taicang map](https://www.xjtlu.edu.cn/wp-content/uploads/2025/03/campus-map.jpg) and [HPP’s campus project documentation](https://dev.hpp.com/en/projects/xjtlu-campus-taicang/). The archived references in `docs/reference/` include the guidebook campus map and units table, Gaode road-map overview, and owner-annotated living-quarters map.
 
-The ring is unlabelled scene geometry, not a named location: fixtures use only officially lettered buildings so no unofficial name (e.g. "LM") is implied.
+The diagonal living-quarters parcel sits west of Fuda Road along the canal. Buildings 1–4 follow the long edge from southwest to northeast, with 5 and 6 toward the canal, following the owner’s numbering. A paved internal lane separates the two rows. The pedestrian bridge meets its eastern end beside the building opposite D4. Two separate low roof footprints continue the canal-side row opposite D3 and D4. These are scenery without labels or pickup points. Their identities and uses require confirmation. The canal passes under Fuda Road, enters the teaching ring from the west, and branches northeast and south. Three pedestrian bridges connect the inner banks. The elevated ring crosses the U-shaped teaching buildings and stays unlabelled in the app. H is northeast of J. S and M sit close together northwest of the ring. The full oval track and pitch lie southwest of the ring, with blue courts between the track and canal and beside the south end of the track.
 
-Reference copies are kept in `docs/reference/`: `xec-guidebook-campus-map.jpg` (official campus map), `xec-guidebook-building-units.jpg` (official building/units table), `xec-amap-overview.jpg` (Amap satellite/road overview), and `xec-living-quarters-annotated.jpg` (owner-annotated living-quarters block).
+Scene proportions and elevations are approximate. Pickup pins remain illustrative candidates at public entrances. The dormitory names and exact pickup landmarks still require confirmation.
 
 ### Inventory
 
 | Group | Content | Information status |
 | --- | --- | --- |
-| Ring | Learning Mall teaching ring (unlabelled scene geometry) | Confirmed from the official guidebook; simplified ring geometry; not presented as a named location. |
-| Primary buildings | Buildings A–G (smooth curved wings arcing around the ring, opening outward) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
+| Ring | Elevated teaching ring (unlabelled scene geometry) | Confirmed from the official guidebook; simplified ring geometry; not presented as a named location. |
+| Primary buildings | Buildings A–G (radial U-shaped buildings with outward wings) | Names, positions, and uses confirmed from the official guidebook. Building F: Zemo Cafe (F-1005) and its hours confirmed; other uses require confirmation. |
 | Additional/shared | H (Administrative Services Centre), J (Students Centre), M (Multifunctional Hall) | Confirmed from the official guidebook. |
-| Residential | Living Quarters Buildings 1–6, a scattered two-column cluster west of the river | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
-| Sports | Stadium (S), outdoor courts between the west river and the ring, sports ground southwest of the ring | Confirmed from the official guidebook; gym/fitness details require confirmation. |
-| Landscape/circulation | Winding boundary river wrapping west, north, and east edges with a bridge near the courts, roads, paths, gardens, central water garden | Simplified single-spline ribbon geometry following the satellite arrangement (river borders the campus instead of entering it); not measured geometry. |
+| Residential | Living Quarters Buildings 1–6, diagonal parcel west of Fuda Road | Numbering is common student usage; official names and exact entrance/reception landmarks require confirmation. |
+| Sports | Stadium (S), outdoor court groups flanking the sports ground southwest of the ring | Confirmed from the official guidebook; gym/fitness details require confirmation. |
+| Landscape/circulation | Branching canal through the ring, Fuda Road crossing, pedestrian bridges, roads and open spaces | Approximate aerial geometry checked against the published campus map. |
 | Activities | Example events attached to structured campus locations | Event data is fictional/prototype-only; host building identities are confirmed. |
 | Pickup | Candidate points at Buildings A–H and Living Quarters Buildings 1–6 | Illustrative candidates only; approval and exact landmarks require confirmation. |
 
@@ -66,7 +66,7 @@ The previously used example label “D Building — Library · AIAC · IoT” is
 - Keep the scene’s ground orientation understandable and preserve a reset route at all times.
 - Clamp focus transitions and prevent selected objects from moving off-screen unexpectedly.
 
-The current limits are: default camera position (−3, 32, 34) (portrait screens: (−3, 52, 47) with a wider 75° field of view) targeting (−3, 0, −1), target X clamped to −26…12 and Z to −15…14, camera distance 18–100, polar angle 30°–73.5°, and free azimuth. These are prototype controls chosen to frame the whole campus in both orientations, not campus measurements. Retune them if the confirmed geometry requires different framing.
+The current limits are: default camera position (−12, 55, 37) with a 43° minimum vertical field of view that expands on taller canvases targeting (−12, 0, 1), target X clamped to −42…22 and Z to −19…23, camera distance 18–115, polar angle 30°–73.5°, and free azimuth. These are prototype controls chosen to frame the whole campus in both orientations, not campus measurements. Retune them if the confirmed geometry requires different framing.
 
 ## 5. Labels and selection
 
@@ -75,10 +75,10 @@ The current limits are: default camera position (−3, 32, 34) (portrait screens
 - Important building/facility labels remain visible and readable during pan, zoom, rotation, tilt, and lighting changes.
 - Use an HTML overlay or equally accessible screen-facing approach with collision/priority rules; avoid tiny text baked into textures.
 - Scale within restrained limits and adjust foreground/background contrast for day/night.
-- Prioritise the selected location and major buildings when space is limited; do not allow overlapping marker/label clutter.
+- On compact views, prioritise the selected label and suppress overlapping labels within each group. The text lists retain all locations and pickup candidates.
 - Labels need a text name, not colour or shape alone.
 
-Stage 9 uses one non-interactive HTML overlay outside the canvas. `LabelProjection` projects all selectable location positions (buildings, ring, living-quarters blocks) each frame and updates stable `data-location-id` elements directly, without per-frame React state or per-label React roots. Semantic results remain the accessible text alternative. This replaced an initial Drei `Html` approach that produced development StrictMode root-unmount warnings and missing labels.
+Stage 9 uses one non-interactive HTML overlay outside the canvas. `LabelProjection` projects selectable location positions (campus buildings and living-quarters blocks) each frame and updates stable `data-location-id` elements directly, without per-frame React state or per-label React roots. Semantic results remain the accessible text alternative. This replaced an initial Drei `Html` approach that produced development StrictMode root-unmount warnings and missing labels.
 
 ### Hover and selection
 
@@ -199,14 +199,14 @@ Stage 16 implements automatic selection through `useSceneQuality`: `low` when `(
 
 ## 13. Information requiring confirmation
 
-The layout, building letters, and building uses now come from the official XEC campus guidebook (recorded in `docs/reference/`). Still confirm before claiming more accuracy:
+Building letters and documented uses come from the XEC guidebook (recorded in `docs/reference/`). See §3 for the layout references. Still confirm before claiming more accuracy:
 
 - Footprint proportions and measured geometry; the scene is a deliberate simplification.
 - Building opening hours beyond the few guidebook entries (e.g. Zemo Cafe).
 - Uses of Building F beyond the confirmed Zemo Cafe.
 - Official names of Living Quarters Buildings 1–6.
 - Gym/fitness facility details.
-- Measured river/canal geometry; the scene uses a simplified single-spline boundary river.
+- Measured canal bank, bridge, and road geometry. The scene uses approximate proportions from the aerial reference.
 - Exact safe/public pickup landmarks and what “approved” means operationally.
 - Suitable photographs/illustrations and their usage permissions.
 - Required depth and accuracy of the simulated navigation path.

@@ -22,7 +22,7 @@ export function LocationPanel({
   const pickupPoint = xecPickupPointCandidates.find((point) => point.buildingId === location.id)
   const statusText = location.statusNote
     ?? (location.confirmationStatus === 'confirmed'
-      ? 'Layout and use confirmed from the official XEC campus guidebook'
+      ? 'Building identity and documented uses from the official XEC campus guidebook'
       : 'Illustrative location · Details require confirmation')
 
   useEffect(() => {
@@ -78,7 +78,7 @@ export function LocationPanel({
       </button>
       {navigating && (
         <p className="navigation-simulation" role="status">
-          Illustrative direct route to {location.shortLabel}. No live position,
+          Illustrative route to {location.shortLabel}. No live position,
           exact indoor navigation, or official wayfinding is used.
         </p>
       )}

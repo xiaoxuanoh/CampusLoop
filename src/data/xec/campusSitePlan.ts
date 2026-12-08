@@ -40,3 +40,29 @@ export const westPathStart = [605, 476] as const
 // Coordinates run from the parcel's east landing towards the southwest.
 export const livingQuartersLane = [[377, 490], [220, 574], [71, 664]] as const
 export const livingQuartersBridge = [livingQuartersLane[0], [491, 472], [640, 479]] as const
+
+export const campusRoads = [
+  { from: [25, 544], to: [1002, 13], width: 2.2, height: 0.04 },
+  { from: [343, 333], to: fudaCrossing, width: 2.05, height: 0.09 },
+  { from: fudaCrossing, to: [608, 866], width: 2.05, height: 0.09 },
+  { from: [510, 881], to: [1245, 553], width: 2.05, height: 0.08 },
+  { from: [869, 27], to: [1180, 603], width: 1.65, height: 0.08 },
+] as const
+
+export const campusFootbridges = [
+  { from: [742, 476], to: [774, 529], colour: '#c7d8d2' },
+  { from: [879, 388], to: [925, 422], colour: '#cbb27f' },
+  { from: [841, 556], to: [900, 523], colour: '#c5a79b' },
+] as const
+
+export const sportsGround = {
+  centre: [646, 716], rotation: 0.42, straight: 2.25, outerRadius: 3.05, innerRadius: 2.4,
+} as const
+
+export const sportsCourts = [
+  { from: [526, 600], to: [605, 567], width: 3.35 },
+  { from: [725, 752], to: [776, 730], width: 3 },
+] as const
+
+export const collegeWingWidth = 0.86
+export const ringBandWidth = 1.15

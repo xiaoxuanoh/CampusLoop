@@ -3,7 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { ExtrudeGeometry, Path, Shape } from 'three'
 import type { Mesh } from 'three'
-import { canalOutline, canalSideBuildings, fromAerial, fudaCrossing, livingQuartersBridge, livingQuartersLane, ringCentre, ringOuterRadius } from '../../../data/xec/campusSitePlan'
+import {
+  campusFootbridges, campusRoads, canalOutline, canalSideBuildings, fromAerial,
+  livingQuartersBridge, livingQuartersLane, ringBandWidth, ringCentre, ringOuterRadius,
+  sportsCourts, sportsGround,
+} from '../../../data/xec/campusSitePlan'
 import { sceneQualityPresets } from '../sceneQuality'
 import type { SceneQuality } from '../sceneQuality'
 
@@ -30,7 +34,7 @@ function useRingGeometry(lowQuality: boolean) {
   return useMemo(() => {
     const segments = lowQuality ? 28 : 48
     const outer = new Shape().absarc(0, 0, ringOuterRadius, 0, Math.PI * 2, false)
-    const inner = new Path().absarc(0, 0, ringOuterRadius - 1.15, 0, Math.PI * 2, true)
+    const inner = new Path().absarc(0, 0, ringOuterRadius - ringBandWidth, 0, Math.PI * 2, true)
     outer.holes.push(inner)
     const geometry = new ExtrudeGeometry(outer, { depth: 0.6, bevelEnabled: false, curveSegments: segments })
     return geometry.rotateX(-Math.PI / 2).translate(0, 2.65, 0)
@@ -91,20 +95,18 @@ export function Landscape({ reducedMotion, quality }: { reducedMotion: boolean; 
         </mesh>
       ))}
 
-      <Strip from={[25, 544]} to={[1002, 13]} width={2.2} colour="#8c9793" />
-      <Strip from={[343, 333]} to={fudaCrossing} width={2.05} colour="#879491" height={0.09} />
-      <Strip from={fudaCrossing} to={[608, 866]} width={2.05} colour="#879491" height={0.09} />
+      {campusRoads.map((road) => (
+        <Strip key={road.from[0]} {...road} colour="#879491" />
+      ))}
       <Strip from={[343, 333]} to={[608, 866]} width={0.1} colour="#c9ccc0" height={0.1} />
-      <Strip from={[510, 881]} to={[1245, 553]} width={2.05} colour="#879491" height={0.08} />
-      <Strip from={[869, 27]} to={[1180, 603]} width={1.65} colour="#879491" height={0.08} />
       <Strip from={livingQuartersLane[0]} to={livingQuartersLane[1]} width={0.55} colour="#818985" />
       <Strip from={livingQuartersLane[1]} to={livingQuartersLane[2]} width={0.55} colour="#818985" />
       <Strip from={livingQuartersBridge[0]} to={livingQuartersBridge[1]} width={0.52} colour="#d8d6c6" height={0.15} />
       <Strip from={livingQuartersBridge[1]} to={livingQuartersBridge[2]} width={0.52} colour="#d8d6c6" height={0.15} />
 
-      <Strip from={[742, 476]} to={[774, 529]} width={0.46} colour="#c7d8d2" height={0.12} />
-      <Strip from={[879, 388]} to={[925, 422]} width={0.46} colour="#cbb27f" height={0.12} />
-      <Strip from={[841, 556]} to={[900, 523]} width={0.46} colour="#c5a79b" height={0.12} />
+      {campusFootbridges.map((bridge) => (
+        <Strip key={bridge.from[0]} {...bridge} width={0.46} height={0.12} />
+      ))}
 
       <mesh geometry={ring} position={[ringCentre[0], 0, ringCentre[1]]} castShadow={preset.shadows} receiveShadow={preset.shadows}>
         <meshStandardMaterial color="#e0e2d8" roughness={0.68} />
@@ -141,7 +143,7 @@ export function Landscape({ reducedMotion, quality }: { reducedMotion: boolean; 
 }
 
 function trackShape(radius: number) {
-  const straight = 2.25
+  const { straight } = sportsGround
   return new Shape()
     .moveTo(radius, -straight)
     .lineTo(radius, straight)
@@ -152,13 +154,13 @@ function trackShape(radius: number) {
 }
 
 export function SportsFacilities() {
-  const [fieldX, fieldZ] = fromAerial([646, 716])
-  const track = useMemo(() => trackShape(3.05), [])
-  const infield = useMemo(() => trackShape(2.4), [])
+  const [fieldX, fieldZ] = fromAerial(sportsGround.centre)
+  const track = useMemo(() => trackShape(sportsGround.outerRadius), [])
+  const infield = useMemo(() => trackShape(sportsGround.innerRadius), [])
 
   return (
     <group>
-      <group position={[fieldX, 0.05, fieldZ]} rotation={[0, 0.42, 0]}>
+      <group position={[fieldX, 0.05, fieldZ]} rotation={[0, sportsGround.rotation, 0]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <shapeGeometry args={[track, 24]} />
           <meshStandardMaterial color="#bc694f" roughness={0.95} />
@@ -176,8 +178,9 @@ export function SportsFacilities() {
           <meshBasicMaterial color="#dce5cb" />
         </mesh>
       </group>
-      <Strip from={[526, 600]} to={[605, 567]} width={3.35} colour="#6d86b5" />
-      <Strip from={[725, 752]} to={[776, 730]} width={3.0} colour="#6d86b5" />
+      {sportsCourts.map((court) => (
+        <Strip key={court.from[0]} {...court} colour="#6d86b5" />
+      ))}
       <Strip from={[528, 600]} to={[603, 567]} width={0.04} colour="#d4def0" height={0.05} />
       <Strip from={[727, 752]} to={[774, 730]} width={0.04} colour="#d4def0" height={0.05} />
     </group>

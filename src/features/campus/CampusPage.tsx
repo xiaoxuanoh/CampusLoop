@@ -7,6 +7,7 @@ import {
 import { xecCampusActivities } from '../../data/xec/activities'
 import { xecPickupPointCandidates } from '../../data/xec/coordination'
 import { useMessaging } from '../messaging/messagingStore'
+import { CampusOverview } from './CampusOverview'
 import { getLightingPhase, lightingPresets } from './lighting'
 import type { LightingTimeMode } from './lighting'
 import { LocationPanel } from './LocationPanel'
@@ -67,6 +68,8 @@ export function CampusPage() {
   }, [hoveredId])
 
   useEffect(() => {
+    if (mode !== 'scene') return
+
     const updateLocalPhase = () => setLocalPhase(getLightingPhase(new Date()))
     const timer = window.setInterval(updateLocalPhase, 60_000)
     document.addEventListener('visibilitychange', updateLocalPhase)
@@ -74,7 +77,7 @@ export function CampusPage() {
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', updateLocalPhase)
     }
-  }, [])
+  }, [mode])
 
   const selectLocation = (locationId: string) => {
     setSelectedId(locationId)
@@ -130,7 +133,8 @@ export function CampusPage() {
       .filter((activity) => activity.buildingId === location.id)
       .map((activity) => activity.title)
       .join(' ')
-    const matchesQuery = `${location.name} ${pickupText} ${activityText}`.toLowerCase().includes(query)
+    const units = 'units' in location ? location.units ?? '' : ''
+    const matchesQuery = `${location.name} ${units} ${pickupText} ${activityText}`.toLowerCase().includes(query)
     return matchesQuery && (kind === 'all' || location.kind === kind)
   })
   const pickupResults = xecPickupPointCandidates.filter((point) => {
@@ -146,8 +150,7 @@ export function CampusPage() {
           <p className="eyebrow">XEC campus · Stylised from the official layout</p>
           <h1>Explore campus</h1>
           <p>
-            Select a labelled building or use the text results. The map follows XJTLU’s campus map and satellite imagery; dormitory official names, some building
-            details, and exact pickup landmarks require confirmation.
+            Choose a building on the 3D map or browse the location list. Official dorm names, some building details, and exact pickup landmarks require confirmation.
           </p>
         </div>
         <a className="back-button" href="#activities">Browse activities</a>
@@ -155,8 +158,14 @@ export function CampusPage() {
 
       <section className="campus-controls" aria-label="Campus view controls">
         <div className="campus-view-switch" role="group" aria-label="Campus view">
-          <button type="button" aria-pressed={mode === 'scene'} onClick={() => setMode('scene')}>3D scene</button>
-          <button type="button" aria-pressed={mode === 'list'} onClick={() => setMode('list')}>Location list</button>
+          <button type="button" aria-pressed={mode === 'scene'} onClick={() => {
+            setLocalPhase(getLightingPhase(new Date()))
+            setMode('scene')
+          }}>3D scene</button>
+          <button type="button" aria-pressed={mode === 'list'} onClick={() => {
+            setHoveredId(null)
+            setMode('list')
+          }}>Location list</button>
         </div>
         <button className="secondary-action" type="button" aria-pressed={pickupMode} onClick={togglePickupMode}>
           {pickupMode ? 'Exit pickup/drop-off mode' : 'View pickup/drop-off locations'}
@@ -166,35 +175,37 @@ export function CampusPage() {
         )}
       </section>
 
-      <section className="campus-lighting-controls" aria-label="Campus lighting preview">
-        <div>
-          <label htmlFor="campus-lighting">Time preview</label>
-          <select
-            id="campus-lighting"
-            value={timeMode}
-            onChange={(event) => setTimeMode(event.target.value as LightingTimeMode)}
+      {mode === 'scene' && (
+        <section className="campus-lighting-controls" aria-label="Campus lighting preview">
+          <div>
+            <label htmlFor="campus-lighting">Time preview</label>
+            <select
+              id="campus-lighting"
+              value={timeMode}
+              onChange={(event) => setTimeMode(event.target.value as LightingTimeMode)}
+            >
+              <option value="local">Use local time</option>
+              <option value="dawn">Dawn preview</option>
+              <option value="day">Daytime preview</option>
+              <option value="sunset">Golden-hour preview</option>
+              <option value="night">Night preview</option>
+            </select>
+          </div>
+          <button
+            className="secondary-action"
+            type="button"
+            disabled={timeMode === 'local'}
+            onClick={() => setTimeMode('local')}
           >
-            <option value="local">Use local time</option>
-            <option value="dawn">Dawn preview</option>
-            <option value="day">Daytime preview</option>
-            <option value="sunset">Golden-hour preview</option>
-            <option value="night">Night preview</option>
-          </select>
-        </div>
-        <button
-          className="secondary-action"
-          type="button"
-          disabled={timeMode === 'local'}
-          onClick={() => setTimeMode('local')}
-        >
-          Use local time
-        </button>
-        <p className="campus-lighting-status" role="status">
-          <strong>{timeMode === 'local' ? 'Using local time' : 'Manual preview active'}:</strong>{' '}
-          {lighting.label} · {lighting.range}
-          <span>Illustrative scene lighting, not live campus conditions.</span>
-        </p>
-      </section>
+            Use local time
+          </button>
+          <p className="campus-lighting-status" role="status">
+            <strong>{timeMode === 'local' ? 'Using local time' : 'Manual preview active'}:</strong>{' '}
+            {lighting.label} · {lighting.range}
+            <span>Illustrative scene lighting, not live campus conditions.</span>
+          </p>
+        </section>
+      )}
 
       <section className="campus-search-controls" aria-label="Location search and filters">
         <div>
@@ -220,15 +231,14 @@ export function CampusPage() {
         </div>
       </section>
 
-      <div className="campus-layout">
-        <section
-          className={`campus-visual ${pickupMode ? 'campus-visual--pickup' : ''}`}
-          aria-label="Interactive campus preview"
-          data-lighting-phase={lighting.phase}
-          data-scene-quality={sceneQuality}
-        >
-          {mode === 'scene' ? (
-            <>
+      <div className={mode === 'list' ? 'campus-layout campus-layout--list' : 'campus-layout'}>
+        {mode === 'scene' && (
+          <section
+            className={`campus-visual ${pickupMode ? 'campus-visual--pickup' : ''}`}
+            aria-label="Interactive campus preview"
+            data-lighting-phase={lighting.phase}
+            data-scene-quality={sceneQuality}
+          >
             <SceneBoundary onError={() => {
               setSceneError(true)
               setMode('list')
@@ -273,22 +283,14 @@ export function CampusPage() {
                 )
               })}
             </div>
-            </>
-          ) : (
-            <div className="campus-static-illustration" aria-label="Campus list mode illustration">
-              <span>A</span><span>D</span><span>G</span>
-              <p>Semantic location list active</p>
-            </div>
-          )}
-          <p className="campus-scene-caption">
-            {pickupMode
-              ? 'Illustrative public pickup candidates · Exact landmarks and approval require confirmation'
-              : mode === 'scene'
-                ? 'Drag to orbit · Right-drag to pan · Scroll or pinch to zoom · Select a building for details'
-                : 'No 3D interaction is required for campus information.'}
-            {mode === 'scene' && sceneQuality === 'low' ? ' Low-power mobile view; text lists retain all choices.' : ''}
-          </p>
-        </section>
+            <p className="campus-scene-caption">
+              {pickupMode
+                ? 'Illustrative public pickup candidates · Exact landmarks and approval require confirmation'
+                : 'Drag to orbit · Right-drag to pan · Scroll or pinch to zoom · Select a building for details'}
+              {sceneQuality === 'low' ? ' Low-power mobile view; text lists retain all choices.' : ''}
+            </p>
+          </section>
+        )}
 
         {selectedPickup ? (
           <PickupPointPanel
@@ -308,10 +310,7 @@ export function CampusPage() {
           />
         ) : (
           <section className="campus-location-list" aria-labelledby="campus-locations-title">
-            <div>
-              <p className="card-kicker">Text alternative</p>
-              <h2 id="campus-locations-title">{pickupMode ? 'Public pickup candidates' : 'Campus locations'}</h2>
-            </div>
+            <h2 id="campus-locations-title">{pickupMode ? 'Public pickup candidates' : 'Campus locations'}</h2>
             <p className="card-note" role="status">
               {pickupMode
                 ? `${pickupResults.length} candidate${pickupResults.length === 1 ? '' : 's'} · Illustrative, not approved landmarks`
@@ -349,12 +348,17 @@ export function CampusPage() {
             )}
           </section>
         )}
+
+        {mode === 'list' && (
+          <div className="campus-list-overview">
+            <CampusOverview selectedId={selectedPickup?.buildingId ?? selectedId} />
+          </div>
+        )}
       </div>
 
       {sceneError && (
         <p className="scene-error" role="alert">The 3D scene is unavailable. Search, details, and the location list remain available.</p>
       )}
-      <p className="card-note">HTML labels and semantic results provide text alternatives. Reduced-motion preferences are respected.</p>
     </div>
   )
 }

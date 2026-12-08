@@ -3,6 +3,7 @@ import type { ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Color, DoubleSide, ExtrudeGeometry, MathUtils, Shape } from 'three'
 import type { MeshStandardMaterial } from 'three'
+import { collegeWingWidth } from '../../../data/xec/campusSitePlan'
 import type { CampusLocation } from '../../../types/campus'
 
 type BuildingProps = {
@@ -22,10 +23,9 @@ function useCollegeGeometry(location: CampusLocation, lowQuality: boolean) {
   const geometries = useMemo(() => {
     if (location.form !== 'u') return null
     const [width, height, reach] = location.size
-    const wingWidth = 0.86
     const footprint = (overhang: number, depth: number, y: number) => {
       const outerRadius = width / 2 + overhang
-      const innerRadius = width / 2 - wingWidth - overhang
+      const innerRadius = width / 2 - collegeWingWidth - overhang
       const end = reach + overhang
       const shape = new Shape()
         .moveTo(-outerRadius, -end)

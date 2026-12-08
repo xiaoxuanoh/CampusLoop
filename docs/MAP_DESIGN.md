@@ -68,13 +68,15 @@ The previously used example label “D Building — Library · AIAC · IoT” is
 
 The current limits are: default camera position (−12, 55, 37) with a 43° minimum vertical field of view that expands on taller canvases targeting (−12, 0, 1), target X clamped to −42…22 and Z to −19…23, camera distance 18–115, polar angle 30°–73.5°, and free azimuth. These are prototype controls chosen to frame the whole campus in both orientations, not campus measurements. Retune them if the confirmed geometry requires different framing.
 
+Home and Location list use the same lightweight north-up overview. It shares the 3D scene’s building positions, canal, roads, bridges, dorm lane and sports geometry. It highlights the selected building in Location list. The list puts searchable locations or pickup candidates first, supports opening details without WebGL, and hides 3D-only lighting and camera controls. Searching matches documented building facilities such as Library as well as names, activities, and pickup candidates.
+
 ## 5. Labels and selection
 
 ### Label behaviour
 
 - Important building/facility labels remain visible and readable during pan, zoom, rotation, tilt, and lighting changes.
 - Use an HTML overlay or equally accessible screen-facing approach with collision/priority rules; avoid tiny text baked into textures.
-- Scale within restrained limits and adjust foreground/background contrast for day/night.
+- Scale within restrained limits and keep selected building labels readable in all lighting phases. Building label text and background colours change together without a crossfade.
 - On compact views, prioritise the selected label and suppress overlapping labels within each group. The text lists retain all locations and pickup candidates.
 - Labels need a text name, not colour or shape alone.
 

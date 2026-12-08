@@ -1283,3 +1283,20 @@ Owner re-review of the rebuilt map (hard-refresh http://localhost:4173/); then u
 
 - The owner approved the revised map after reviewing the dormitory lane and bridge landing, and asked to commit and push the map changes before moving on.
 - Re-ran lint, the production build, the layout assertions, and the whitespace check before committing. All passed. The documented Vite scene chunk warning remains.
+
+## 2026-12-08 — Align the Home and Location list maps
+
+- Replaced the Home illustration and the Location list placeholder with one north-up overview that shares the 3D scene’s sources for building positions, canal, roads, bridges, dormitory lane, and sports facilities. The two scenery buildings remain unlabelled, and the overview highlights the selected building in Location list.
+- Put search results and details first in Location list. The overview appears beside them on wider screens and below them on mobile. Camera and lighting controls belong to 3D scene mode. Updated search to match documented building facilities, including Library.
+- Lint, production build, layout assertions and the whitespace check passed. Desktop and 390 px Chrome checks verified the shared diagram, switching views, keyboard location selection and focus return, opening the D6 pickup candidate, and returning to 3D. Reviewed desktop and mobile screenshots. The changes are local for owner review.
+
+## 2026-12-08 — Selected building labels at golden hour
+
+- Reproduced the selected letter’s 1.03:1 contrast at golden hour. The lighting selector overrode the selected chip’s light background while retaining its dark text.
+- Limited the golden-hour background rule to unselected labels. Building label text and background now switch together, avoiding a brief loss of contrast during selection and lighting changes.
+- Lint, production build, and whitespace checks passed. Chrome verified selected Buildings F and H in all four lighting phases on desktop and at 390 px. Contrast was 11.16:1 at dawn, day and golden hour and 9.11:1 at night.
+
+## 2026-12-08 — Overview and label update handoff
+
+- The owner requested a commit and push for the shared campus overviews, Location list improvements, and selected building label fix before moving on.
+- Re-ran lint, the production build, and layout assertions successfully before committing. The documented Vite scene chunk warning remains.

@@ -1,4 +1,4 @@
-import type { BuyOrSkipPoll, PollComment, PollVote } from '../../types/poll'
+import type { DecisionPoll, PollComment, PollVote } from '../../types/poll'
 
 function atLocalDay(base: Date, daysAhead: number, hour: number, minute: number) {
   const date = new Date(base)
@@ -7,14 +7,14 @@ function atLocalDay(base: Date, daysAhead: number, hour: number, minute: number)
   return date.toISOString()
 }
 
-export function createXecPolls(now = new Date()): BuyOrSkipPoll[] {
+export function createXecPolls(now = new Date()): DecisionPoll[] {
   const timestamp = now.toISOString()
   const shared = {
     organisationId: 'xec' as const,
     createdAt: timestamp,
     updatedAt: timestamp,
     currency: 'CNY' as const,
-    options: ['buy', 'skip'] as ['buy', 'skip'],
+    options: ['yes', 'no'] as ['yes', 'no'],
     moderationStatus: 'visible' as const,
   }
   return [
@@ -25,6 +25,9 @@ export function createXecPolls(now = new Date()): BuyOrSkipPoll[] {
       creatorName: 'Jay · Example member',
       itemTitle: 'Wireless keyboard for a dorm desk?',
       explanation: 'Quiet keys, compact size, and a two-device connection. Is this worth trying for shared study sessions?',
+      kind: 'get',
+      voteGoal: 67,
+      description: 'A compact wireless keyboard with quiet keys and two-device pairing.',
       price: 199,
       closesAt: atLocalDay(now, 1, 20, 0),
       status: 'open',
@@ -36,6 +39,9 @@ export function createXecPolls(now = new Date()): BuyOrSkipPoll[] {
       creatorName: 'Min · Example member',
       itemTitle: 'Small desk organiser for study supplies?',
       explanation: 'A zero-vote example for testing a new community question without existing results.',
+      kind: 'get',
+      voteGoal: 12,
+      description: 'A small organiser for notebooks and stationery.',
       price: 45,
       closesAt: atLocalDay(now, 3, 18, 0),
       status: 'open',
@@ -47,17 +53,33 @@ export function createXecPolls(now = new Date()): BuyOrSkipPoll[] {
       creatorName: 'Lin · Example member',
       itemTitle: 'Second-hand monitor arm?',
       explanation: 'A closed tied example: adjustable, but the mounting condition would need a careful check.',
+      kind: 'get',
+      voteGoal: 40,
+      description: 'An adjustable second-hand monitor arm.',
       price: 80,
       closesAt: atLocalDay(now, -1, 18, 0),
       status: 'closed',
     },
+    {
+      ...shared,
+      id: 'xec-poll-photography-workshop',
+      creatorId: 'xec-member-min',
+      creatorName: 'Min · Example member',
+      itemTitle: 'Join a beginner photography workshop?',
+      kind: 'do',
+      voteGoal: 10,
+      description: 'A one-hour example session on composition using a phone camera.',
+      explanation: 'I want to get better at framing photos and would like advice on whether a group class would help.',
+      closesAt: atLocalDay(now, 4, 18, 0),
+      status: 'open',
+    },
   ]
 }
 
-function exampleVotes(pollId: string, buyCount: number, skipCount: number, votedAt: string): PollVote[] {
+function exampleVotes(pollId: string, yesCount: number, noCount: number, votedAt: string): PollVote[] {
   return [
-    ...Array.from({ length: buyCount }, () => 'buy' as const),
-    ...Array.from({ length: skipCount }, () => 'skip' as const),
+    ...Array.from({ length: yesCount }, () => 'yes' as const),
+    ...Array.from({ length: noCount }, () => 'no' as const),
   ].map((choice, index) => ({
     id: `${pollId}-vote-${index + 1}`,
     organisationId: 'xec',

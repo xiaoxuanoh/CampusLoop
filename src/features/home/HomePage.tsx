@@ -45,8 +45,8 @@ export function HomePage() {
     ?? polls.find((item) => item.moderationStatus !== 'removed')
     ?? polls[0]
   const totalVotes = poll.totalVotes
-  const buyPercentage = poll.buyPercentage
-  const skipPercentage = poll.skipPercentage
+  const yesPercentage = poll.yesPercentage
+  const noPercentage = poll.noPercentage
 
   return (
     <div className="home-page">
@@ -129,20 +129,20 @@ export function HomePage() {
         </section>
 
         <section className="dashboard-card poll-card" aria-labelledby="poll-title">
-          <p className="card-kicker">Buy or Skip?</p>
+          <p className="card-kicker">Should I?</p>
           <h2 id="poll-title">{poll.itemTitle}</h2>
           <p>{poll.explanation}</p>
-          <p className="poll-card__price">¥{poll.price}</p>
+          {poll.price !== undefined && <p className="poll-card__price">¥{poll.price}</p>}
           <div className="poll-result" aria-hidden="true">
-            <span style={{ width: `${buyPercentage}%` }} />
-            <span style={{ width: `${skipPercentage}%` }} />
+            <span style={{ width: `${yesPercentage}%` }} />
+            <span style={{ width: `${noPercentage}%` }} />
           </div>
           <div className="poll-card__totals">
-            <span>Buy {poll.buyVotes} · {buyPercentage}%</span>
-            <span>Skip {poll.skipVotes} · {skipPercentage}%</span>
+            <span>Yes {poll.yesVotes} · {yesPercentage}%</span>
+            <span>No {poll.noVotes} · {noPercentage}%</span>
           </div>
           <p className="card-note">{totalVotes} local example votes</p>
-          <a href={`#polls?poll=${poll.id}`}>Vote or read comments</a>
+          <a href={`#market?poll=${poll.id}`}>Vote or read comments</a>
         </section>
 
         <section className="dashboard-card market-card" aria-labelledby="market-title">

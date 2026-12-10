@@ -41,7 +41,7 @@ Facilitator pointers:
 5. Find Building A on the campus map, look at its details, and try "Navigate here". Tell me what you think that showed.
 6. Find a campus activity, see where it happens on the map, and register or set a reminder.
 7. Add a coursework deadline and then mark it as completed.
-8. Vote on a "Buy or Skip?" poll, add a comment, and tell me what the result is.
+8. Open **Should I?** from Market or Home, vote on a poll, add a comment, and tell me what the result is.
 9. If something in the app concerned you, report it — and block the person involved if you would.
 10. (Discussion) What information here do you trust? What feels private? Which features would you actually use?
 

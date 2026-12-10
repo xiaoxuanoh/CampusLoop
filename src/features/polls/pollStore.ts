@@ -1,15 +1,15 @@
 import { createContext, useContext } from 'react'
-import type { BuyOrSkipPoll, NewPollInput, PollChoice, PollView } from '../../types/poll'
+import type { DecisionPoll, NewPollInput, PollChoice, PollView } from '../../types/poll'
 
 export type PollsContextValue = {
   polls: PollView[]
-  createPoll: (input: NewPollInput) => BuyOrSkipPoll
+  createPoll: (input: NewPollInput) => DecisionPoll
   voteOnPoll: (pollId: string, choice: PollChoice) => boolean
   addComment: (pollId: string, body: string) => boolean
   toggleSaved: (pollId: string) => void
   setModerationStatus: (
     pollId: string,
-    moderationStatus: BuyOrSkipPoll['moderationStatus'],
+    moderationStatus: DecisionPoll['moderationStatus'],
   ) => void
 }
 

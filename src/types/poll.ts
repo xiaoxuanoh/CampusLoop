@@ -1,6 +1,7 @@
-export type PollChoice = 'buy' | 'skip'
+export type PollChoice = 'yes' | 'no'
+export type PollKind = 'get' | 'do'
 
-export type BuyOrSkipPoll = {
+export type DecisionPoll = {
   id: string
   organisationId: 'xec'
   creatorId: string
@@ -10,10 +11,13 @@ export type BuyOrSkipPoll = {
   itemTitle: string
   imageAsset?: string
   imageAlt?: string
-  price: number
+  kind: PollKind
+  voteGoal: number
+  price?: number
+  description?: string
   currency: 'CNY'
   explanation: string
-  options: ['buy', 'skip']
+  options: ['yes', 'no']
   closesAt: string
   status: 'open' | 'closed'
   moderationStatus: 'visible' | 'underReview' | 'removed'
@@ -42,19 +46,22 @@ export type PollComment = {
 
 export type NewPollInput = {
   itemTitle: string
-  price: number
+  kind: PollKind
+  voteGoal: number
+  price?: number
+  description?: string
   explanation: string
   closesAt: string
   imageAsset?: string
   imageAlt?: string
 }
 
-export type PollView = BuyOrSkipPoll & {
-  buyVotes: number
-  skipVotes: number
+export type PollView = DecisionPoll & {
+  yesVotes: number
+  noVotes: number
   totalVotes: number
-  buyPercentage: number
-  skipPercentage: number
+  yesPercentage: number
+  noPercentage: number
   viewerVote: PollChoice | null
   isSaved: boolean
   comments: PollComment[]

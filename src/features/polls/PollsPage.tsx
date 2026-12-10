@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import type { NewPollInput, PollChoice } from '../../types/poll'
+import type { NewPollInput, PollKind, PollView } from '../../types/poll'
 import { PollCard } from './PollCard'
 import { isPollClosed } from './pollRules'
 import { usePolls } from './pollStore'
@@ -9,7 +9,10 @@ import type { PollErrors, PollField, PollFormInput } from './pollValidation'
 
 const emptyForm: PollFormInput = {
   itemTitle: '',
+  kind: 'get',
+  voteGoal: '',
   price: '',
+  description: '',
   explanation: '',
   closesAt: '',
   imageAlt: '',
@@ -19,6 +22,7 @@ const emptyForm: PollFormInput = {
 const fieldIds: Record<PollField, string> = {
   itemTitle: 'poll-item-title',
   price: 'poll-price',
+  voteGoal: 'poll-vote-goal',
   explanation: 'poll-explanation',
   closesAt: 'poll-closing',
   imageAlt: 'poll-image-alt',
@@ -46,7 +50,16 @@ const closingFormatter = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 })
 
-export function PollsPage() {
+type PollScreen = { type: 'browse' } | { type: 'create' } | { type: 'detail'; pollId: string }
+
+function pollScreen(pollId: string | null): PollScreen {
+  return pollId ? { type: 'detail', pollId } : { type: 'browse' }
+}
+
+export function PollsPage({ embedded = false, initialPollId = null }: {
+  embedded?: boolean
+  initialPollId?: string | null
+}) {
   const { polls, createPoll, voteOnPoll, addComment, toggleSaved } = usePolls()
   const [form, setForm] = useState<PollFormInput>({ ...emptyForm })
   const [imageFile, setImageFile] = useState<File | null>(null)
@@ -57,8 +70,12 @@ export function PollsPage() {
   const [filter, setFilter] = useState<'all' | 'open' | 'closed' | 'saved'>('all')
   const [notice, setNotice] = useState('')
   const [currentTime, setCurrentTime] = useState(() => new Date())
-  const [focusedPollId, setFocusedPollId] = useState(requestedPollId)
+  const [screen, setScreen] = useState(() => pollScreen(embedded ? initialPollId : requestedPollId()))
+  const selectedPoll = screen.type === 'detail'
+    ? polls.find((poll) => poll.id === screen.pollId && poll.moderationStatus !== 'removed')
+    : undefined
   const formRef = useRef<HTMLFormElement>(null)
+  const returnToPoll = useRef<string | null>(null)
   const visiblePolls = polls.filter((poll) => {
     if (poll.moderationStatus === 'removed') return false
     if (filter === 'saved') return poll.isSaved
@@ -73,16 +90,47 @@ export function PollsPage() {
   }, [])
 
   useEffect(() => {
-    const handleHashChange = () => setFocusedPollId(requestedPollId())
+    if (embedded) return
+    const handleHashChange = () => setScreen(pollScreen(requestedPollId()))
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
-  }, [])
+  }, [embedded])
 
   useEffect(() => {
-    if (!focusedPollId) return
-    const frame = requestAnimationFrame(() => document.getElementById(focusedPollId)?.focus())
+    if (screen.type === 'browse') return
+    const id = screen.type === 'create' ? fieldIds.itemTitle : screen.pollId
+    const frame = requestAnimationFrame(() => {
+      const element = document.getElementById(id)
+      const scroller = element?.closest('.should-i-window__body')
+      const target = screen.type === 'detail' ? element?.querySelector('button') : element
+      if (scroller) scroller.scrollTop = 0
+      target?.focus({ preventScroll: Boolean(scroller) })
+    })
     return () => cancelAnimationFrame(frame)
-  }, [focusedPollId])
+  }, [screen])
+
+  const browse = () => {
+    const pollId = returnToPoll.current
+    returnToPoll.current = null
+    setScreen({ type: 'browse' })
+    setNotice('')
+    if (!embedded) window.history.replaceState(null, '', '#polls')
+    requestAnimationFrame(() => {
+      const trigger = pollId && document.getElementById(`${pollId}-options`)
+      if (trigger) {
+        trigger.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+        trigger.focus({ preventScroll: true })
+      } else {
+        document.getElementById('poll-collection-title')?.focus()
+      }
+    })
+  }
+
+  const openPoll = (pollId: string) => {
+    setScreen({ type: 'detail', pollId })
+    setNotice('')
+    if (!embedded) window.history.replaceState(null, '', `#polls?poll=${pollId}`)
+  }
 
   const updateField = (field: keyof PollFormInput, value: string | boolean) => {
     setForm((current) => ({ ...current, [field]: value }))
@@ -125,8 +173,7 @@ export function PollsPage() {
     formRef.current?.reset()
     setFilter('all')
     setCurrentTime(new Date())
-    setFocusedPollId(poll.id)
-    window.history.replaceState(null, '', `#polls?poll=${poll.id}`)
+    openPoll(poll.id)
     setNotice(`Created “${poll.itemTitle}” in this local community. No external post or real vote was created.`)
   }
 
@@ -145,7 +192,10 @@ export function PollsPage() {
       const imageAsset = imageFile ? await readImage(imageFile) : undefined
       setPreview({
         itemTitle: form.itemTitle,
-        price: Number(form.price),
+        kind: form.kind,
+        voteGoal: Number(form.voteGoal),
+        price: form.price.trim() ? Number(form.price) : undefined,
+        description: form.description,
         explanation: form.explanation,
         closesAt: form.closesAt,
         imageAsset,
@@ -161,39 +211,84 @@ export function PollsPage() {
     }
   }
 
+  const renderPoll = (poll: PollView, inBoard = false) => (
+    <PollCard
+      key={poll.id}
+      poll={poll}
+      currentTime={currentTime}
+      onOpenOptions={inBoard ? () => {
+        returnToPoll.current = poll.id
+        openPoll(poll.id)
+      } : undefined}
+      onVote={(choice) => {
+        const added = voteOnPoll(poll.id, choice)
+        if (!added) setNotice('This poll is closed or already has your local vote.')
+        return added
+      }}
+      onComment={(body) => {
+        const added = addComment(poll.id, body)
+        if (added) setNotice('Comment added to this local poll.')
+        return added
+      }}
+      onSave={() => {
+        toggleSaved(poll.id)
+        setNotice(poll.isSaved ? 'Removed from saved polls.' : 'Saved in this preview.')
+      }}
+      onShare={() => setNotice(`Local share link: #polls?poll=${poll.id}`)}
+    />
+  )
+
   return (
     <div className="polls-page">
-      <header className="market-heading">
-        <div>
-          <p className="eyebrow">Buy or Skip? · Local community polls</p>
-          <h1>Ask before you buy</h1>
-          <p>Share a purchase question, vote Buy or Skip, and read the community’s reasoning.</p>
-        </div>
-        <a className="back-button" href="#home">Back to Home</a>
-      </header>
+      {!embedded && (
+        <header className="should-i-heading">
+          <div>
+            <h1>Should I?</h1>
+            <p>Should I get this...</p>
+          </div>
+          <a className="back-button" href="#home">Back to Home</a>
+        </header>
+      )}
+      <p className="should-i-disclosure">Local example polls. Votes and comments reset on refresh.</p>
+      {screen.type !== 'browse' && (screen.type === 'create' || selectedPoll) && (
+        <button className="text-button should-i-back" type="button" onClick={browse}>Back to polls</button>
+      )}
+      <p className="activity-action-status should-i-notice" role="status">{notice}</p>
 
-      <p className="activity-prototype-note">
-        Polls, votes, comments, saves, images, and share links are local examples.
-        Nothing is posted externally or connected to a real community service. State resets on refresh.
-      </p>
-
-      <div className="polls-layout">
-        <section className="poll-form-card" aria-labelledby="poll-form-title">
-          <p className="card-kicker">New community question</p>
-          <h2 id="poll-form-title">Create a poll</h2>
+      <section className="poll-form-card" aria-labelledby="poll-form-title" hidden={screen.type !== 'create'}>
+          <h2 id="poll-form-title">Ask a question</h2>
           <form ref={formRef} className="planner-form" onSubmit={handleSubmit} noValidate hidden={preview !== null}>
             <div>
               <label htmlFor="poll-item-title">Item title or question</label>
               <input id="poll-item-title" value={form.itemTitle} maxLength={120} onChange={(event) => updateField('itemTitle', event.target.value)} aria-invalid={Boolean(errors.itemTitle)} aria-describedby="poll-title-error" placeholder="e.g. Compact keyboard for my desk?" />
               {errors.itemTitle && <p className="field-error" id="poll-title-error" role="alert">{errors.itemTitle}</p>}
             </div>
+            <div className="poll-form-pair">
+              <div>
+                <label htmlFor="poll-kind">Question type</label>
+                <select id="poll-kind" value={form.kind} onChange={(event) => updateField('kind', event.target.value as PollKind)}>
+                  <option value="get">Should I get this?</option>
+                  <option value="do">Should I do this?</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="poll-vote-goal">Total-vote goal</label>
+                <input id="poll-vote-goal" type="number" min="1" step="1" value={form.voteGoal} onChange={(event) => updateField('voteGoal', event.target.value)} aria-invalid={Boolean(errors.voteGoal)} aria-describedby="poll-vote-goal-help poll-vote-goal-error" placeholder="10" />
+                <p className="field-help" id="poll-vote-goal-help">Yes and No both count toward this goal.</p>
+                {errors.voteGoal && <p className="field-error" id="poll-vote-goal-error" role="alert">{errors.voteGoal}</p>}
+              </div>
+            </div>
             <div>
-              <label htmlFor="poll-price">Price in CNY</label>
-              <input id="poll-price" type="number" min="0.01" step="0.01" value={form.price} onChange={(event) => updateField('price', event.target.value)} aria-invalid={Boolean(errors.price)} aria-describedby="poll-price-error" placeholder="199" />
+              <label htmlFor="poll-description">Description (optional)</label>
+              <textarea id="poll-description" value={form.description} maxLength={240} onChange={(event) => updateField('description', event.target.value)} placeholder="What are you considering?" />
+            </div>
+            <div>
+              <label htmlFor="poll-price">Price in CNY (optional)</label>
+              <input id="poll-price" type="number" min="0" step="0.01" value={form.price} onChange={(event) => updateField('price', event.target.value)} aria-invalid={Boolean(errors.price)} aria-describedby="poll-price-error" placeholder="199" />
               {errors.price && <p className="field-error" id="poll-price-error" role="alert">{errors.price}</p>}
             </div>
             <div>
-              <label htmlFor="poll-explanation">Short explanation</label>
+              <label htmlFor="poll-explanation">Why are you considering it?</label>
               <textarea id="poll-explanation" value={form.explanation} maxLength={400} onChange={(event) => updateField('explanation', event.target.value)} aria-invalid={Boolean(errors.explanation)} aria-describedby="poll-explanation-error" placeholder="What are you unsure about?" />
               {errors.explanation && <p className="field-error" id="poll-explanation-error" role="alert">{errors.explanation}</p>}
             </div>
@@ -228,7 +323,7 @@ export function PollsPage() {
                 {errors.imageAlt && <p className="field-error" id="poll-image-alt-error" role="alert">{errors.imageAlt}</p>}
               </div>
             )}
-            <p className="poll-form-options">Fixed choices: <strong>Buy</strong> and <strong>Skip</strong></p>
+            <p className="poll-form-options">Fixed choices: <strong>Yes</strong> and <strong>No</strong></p>
             <div className="planner-form__actions">
               <button className="primary-action" type="submit" disabled={submitting}>{submitting ? 'Preparing…' : 'Preview poll'}</button>
               <button className="secondary-action" type="button" onClick={clearForm}>Clear form</button>
@@ -239,10 +334,12 @@ export function PollsPage() {
               <p className="card-kicker">Review before publishing</p>
               <h3 id="poll-preview-title" tabIndex={-1}>{preview.itemTitle}</h3>
               {preview.imageAsset && <img className="poll-item__image" src={preview.imageAsset} alt={preview.imageAlt ?? ''} />}
-              <p className="poll-item__price">¥{preview.price.toFixed(2)} <span>CNY · Advice only, no payment</span></p>
+              {preview.price !== undefined && <p className="poll-item__price">¥{preview.price.toFixed(2)}</p>}
+              {preview.description && <p className="poll-item__explanation">{preview.description}</p>}
+              <p className="poll-item__creator">Goal: {preview.voteGoal} total votes</p>
               <p className="poll-item__explanation">{preview.explanation}</p>
               <p className="poll-item__closing">Closes <time dateTime={preview.closesAt}>{closingFormatter.format(new Date(preview.closesAt))}</time></p>
-              <p className="poll-form-options">Fixed choices: <strong>Buy</strong> and <strong>Skip</strong></p>
+              <p className="poll-form-options">Fixed choices: <strong>Yes</strong> and <strong>No</strong></p>
               <p className="poll-item__creator">Preview only. Nothing is published until you confirm.</p>
               <div className="planner-form__actions">
                 <button id="poll-publish" className="primary-action" type="button" onClick={publishPreview}>Publish local poll</button>
@@ -250,56 +347,40 @@ export function PollsPage() {
               </div>
             </section>
           )}
-        </section>
+      </section>
 
+      {selectedPoll && renderPoll(selectedPoll)}
+
+      {screen.type !== 'create' && !selectedPoll && (
         <section className="poll-collection" aria-labelledby="poll-collection-title">
-          <div className="poll-collection__heading">
-            <div>
-              <p className="card-kicker">Community decisions</p>
-              <h2 id="poll-collection-title">Current polls</h2>
-            </div>
-            <label htmlFor="poll-filter">Show</label>
-            <select id="poll-filter" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
+          <div className="should-i-poll-toolbar">
+            <h2 id="poll-collection-title" tabIndex={-1}>Polls</h2>
+            <select className="should-i-filter" id="poll-filter" aria-label="Filter polls" value={filter} onChange={(event) => setFilter(event.target.value as typeof filter)}>
               <option value="all">All polls</option>
               <option value="open">Open polls</option>
               <option value="closed">Closed polls</option>
               <option value="saved">Saved polls</option>
             </select>
+            <button className="primary-action" type="button" onClick={() => {
+              setNotice('')
+              setScreen({ type: 'create' })
+            }}>Ask a question</button>
           </div>
-          <p className="activity-action-status" role="status">{notice}</p>
-          <div className="poll-list">
-            {visiblePolls.map((poll) => (
-              <PollCard
-                key={poll.id}
-                poll={poll}
-                focused={focusedPollId === poll.id}
-                currentTime={currentTime}
-                onVote={(choice: PollChoice) => {
-                  const added = voteOnPoll(poll.id, choice)
-                  setNotice(added ? `Vote added to “${poll.itemTitle}”.` : 'This poll is closed or already has your local vote.')
-                  return added
-                }}
-                onComment={(body) => {
-                  const added = addComment(poll.id, body)
-                  if (added) setNotice(`Local comment added to “${poll.itemTitle}”. No external post was made.`)
-                  return added
-                }}
-                onSave={() => {
-                  toggleSaved(poll.id)
-                  setNotice(poll.isSaved ? `Removed “${poll.itemTitle}” from saved polls.` : `Saved “${poll.itemTitle}” in this local preview.`)
-                }}
-                onShare={() => setNotice(`Prototype in-community link ready for “${poll.itemTitle}”: #polls?poll=${poll.id}. No external share occurred.`)}
-              />
-            ))}
-          </div>
-          {visiblePolls.length === 0 && (
+          {screen.type === 'detail' && <p className="card-note">This poll is unavailable.</p>}
+          {visiblePolls.length > 0 ? (
+            <ul className="should-i-poll-list" role="list">
+              {visiblePolls.map((poll) => (
+                <li key={poll.id}>{renderPoll(poll, true)}</li>
+              ))}
+            </ul>
+          ) : (
             <div className="campus-no-results">
               <p>No polls match this view.</p>
               <button className="text-button" type="button" onClick={() => setFilter('all')}>Show all polls</button>
             </div>
           )}
         </section>
-      </div>
+      )}
     </div>
   )
 }

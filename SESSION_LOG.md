@@ -1300,3 +1300,35 @@ Owner re-review of the rebuilt map (hard-refresh http://localhost:4173/); then u
 
 - The owner requested a commit and push for the shared campus overviews, Location list improvements, and selected building label fix before moving on.
 - Re-ran lint, the production build, and layout assertions successfully before committing. The documented Vite scene chunk warning remains.
+
+## 2026-12-09 — Live redesign audit and first-pass proposal
+
+- Opened the current localhost build and visited all five primary destinations in isolated Chrome at 1440 × 900 and 390 × 844. Captured baseline screenshots in the ignored `.stage19-tmp/` directory. Both sizes retained all five navigation links without horizontal overflow. The visible Chrome window was unavailable for capture, so the audit used the project’s isolated browser runner.
+- Reviewed the shared shell, Home layout, Market filters and post entry, and applicable styles. The debug archive contains past prototype captures, and the map reference folder contains campus source imagery. No separate redesign mockups were identified.
+- Proposed a single-row laptop header, retained five-item mobile navigation, and a map-led Home with the existing activity beside it on laptop and directly beneath it on mobile. The compact marketplace, poll, planner, and safety content stays in Home. Application changes await owner feedback.
+
+## 2026-12-09 — Should I? in Market
+
+- Renamed the poll feature to **Should I?** with the subtitle **Should I get this...**. Adapted the supplied mini-program references into a laptop side panel and a full-height phone sheet using CampusLoop’s visual style.
+- Added **Should I?** and **Requests** beside **Post** in Market. Requests filters existing item requests. Home’s featured poll opens directly in the panel. The standalone `#polls` route and existing shared poll links remain valid.
+- Separated the poll list, poll detail and creation. The existing Buy and Skip, comments, saves, sharing, reporting, validation and local preview/publish logic remain available. Minimizing keeps the poll screen, draft and scroll position within Market. Closing and leaving Market dismiss it.
+- Reopened localhost in the isolated Chrome runner for before-and-after captures and desktop and 390 px flows. Verified Market entry and Requests filter, Home deep link, minimize/resume, close/focus, existing poll links, voting, local comments, saves, sharing, and creation preview/publish. Campus pan, zoom and Building D details passed. Lint, production build and whitespace checks passed. The documented Vite scene chunk warning remains.
+
+## 2026-12-11 — Centered Should I? decision cards
+
+- Centered the Market popup, added a breathing launcher and skippable **Are you ready?** countdown, and retained minimize/resume in Market. The intro runs on the first manual launcher opening in the loaded prototype and is skipped on deep links, resumption, and reduced-motion settings.
+- Added fixed-size, two-sided cards with Yes/No tallies and participation progress on the back, and illustration or uploaded image, proposal, optional price, reason, and voting controls on the front. Long content expands below the card. Touch swipe, mouse drag, horizontal trackpad input, and the keyboard-operable flip button reveal the reverse side.
+- Posters can create purchase or activity decisions and set a positive whole-number total-vote goal. Both Yes and No contribute to the border, which is calculated automatically. Animated silver, gold, and gold–silver tiers follow the agreed thresholds. Existing poll IDs, local shared links, comments, saves, and reporting remain in place.
+- Tested layout, countdown, touch, mouse, trackpad and keyboard input, fixed card height, minimize/resume, no-price publishing, No unlocking the next tier, legacy links, and reduced motion in isolated Chrome. Campus pan, zoom and Building D details passed. Lint, production build, participation rules, and whitespace checks passed. Captured laptop and mobile screenshots in the ignored test directory for comparison with the previous pass.
+
+## 2026-12-11 — Show Should I? card backs on the board
+
+- Replaced the poll summary rows with a single scrollable column of fixed-size card backs. Each card flips and accepts a vote on the board. Comments and options open the existing poll detail and return focus to that card’s board action.
+- Used an indigo and violet card back, a pale lilac front, and lilac and coral vote accents. Participation still determines the metallic border tier.
+- Verified the board in isolated Chrome at 1440 × 900 and 390 × 844, including scrolling to the last card, independent flips, voting, saved filtering, minimize and resume, publishing, legacy links, and reduced motion. Campus pan, zoom, and Building D details passed. Lint, production build, participation rules, and whitespace checks passed. The known scene chunk warning remains.
+
+## 2026-12-11 — Keep the Should I? launcher glowing
+
+- Changed the Market launcher to a violet gradient and made its breathing glow continuous, including after a visit to the cards. Reduced motion keeps a static violet launcher.
+- Matched the readiness prompt, countdown and skip control to the violet and lilac card palette. Verified all intro stages, close and reopen, and the glow continuing beyond its previous cutoff in isolated Chrome at laptop and phone widths. Captured before-and-after screenshots.
+- Reduced-motion behavior, campus pan and zoom, Building D details, lint, build, and whitespace checks passed. The known scene chunk warning remains.

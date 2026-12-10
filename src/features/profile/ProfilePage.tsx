@@ -276,7 +276,7 @@ export function ProfilePage({ memberType }: ProfilePageProps) {
                 <ul className="profile-list">
                   {votedPolls.map((poll) => (
                     <li key={poll.id}>
-                      <div><a href={`#polls?poll=${poll.id}`}>{poll.itemTitle}</a><span>Your local vote: {poll.viewerVote === 'buy' ? 'Buy' : 'Skip'}</span></div>
+                      <div><a href={`#polls?poll=${poll.id}`}>{poll.itemTitle}</a><span>Your local vote: {poll.viewerVote === 'yes' ? 'Yes' : 'No'}</span></div>
                     </li>
                   ))}
                 </ul>

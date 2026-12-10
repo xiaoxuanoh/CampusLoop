@@ -2,7 +2,7 @@
 
 ## 1. Status and decision summary
 
-The React + TypeScript + Vite scaffold, responsive shell, mock verification, Home, Marketplace, Messages/transactions, interactive Campus/pickup/lighting scene, Activities, coursework Planner, Buy-or-Skip polls, profiles/trust/moderation, mobile optimisation, and the accessibility/performance audit are implemented and verified through Stage 17; the remaining work covers user-testing preparation. The approved React Three Fiber/Drei packages provide a React-friendly boundary around Three.js for the signature map. Plain CSS variables are used for themes and responsive layouts, and local typed fixtures avoid premature backend work.
+The React + TypeScript + Vite scaffold, responsive shell, mock verification, Home, Marketplace, Messages/transactions, interactive Campus/pickup/lighting scene, Activities, coursework Planner, Should I? polls, profiles/trust/moderation, mobile optimisation, and the accessibility/performance audit are implemented and verified through Stage 17; the remaining work covers user-testing preparation. The approved React Three Fiber/Drei packages provide a React-friendly boundary around Three.js for the signature map. Plain CSS variables are used for themes and responsive layouts, and local typed fixtures avoid premature backend work.
 
 The main architectural risks are map bundle/rendering cost, 3D accessibility, touch interaction, and unverified campus data. The design addresses these through lazy loading, separate semantic UI, bounded scene controls, quality levels, and sourced/confirmation-aware data.
 
@@ -19,7 +19,7 @@ src/
     home/                 # Personalised overview composition
     marketplace/          # Items, requests, listing forms/details
     learning/             # Tutoring/resource-specific views and rules
-    polls/                # Buy-or-Skip creation, voting, comments
+    polls/                # Should I? decision cards, voting and comments
     messages/             # Conversation list, thread, location cards
     transactions/         # Coordination states, records, ratings
     campus/
@@ -37,7 +37,7 @@ src/
   test/                   # Test setup and shared helpers, when approved
 ```
 
-Routes preserve Home, Market, Campus, Messages, and Profile as primary destinations. The app uses native hash links and a small React hash listener, avoiding a router dependency while supporting direct links and browser history. Stage 12 adds `#activities` and optional `#activities?activity=<id>` card focus; Stage 13 adds the focused `#planner` route from Home; Stage 14 adds `#polls` and optional `#polls?poll=<id>` focus. Stage 15 adds `#profile?member=<id>`, the focused `#moderation` example, and `#market?listing=<id>` detail continuity. None adds a sixth primary item. Stage 4 adds an in-memory student/staff preview session and guards member routes behind mock email/code verification; this is not secure authentication or durable account state.
+Routes preserve Home, Market, Campus, Messages, and Profile as primary destinations. The app uses native hash links and a small React hash listener, avoiding a router dependency while supporting direct links and browser history. Stage 12 adds `#activities` and optional `#activities?activity=<id>` card focus; Stage 13 adds the focused `#planner` route from Home; Stage 14 adds `#polls` and optional `#polls?poll=<id>` focus. Home opens the featured poll through `#market?poll=<id>`. The Market dialog and standalone route share the same poll screens and state provider. Stage 15 adds `#profile?member=<id>`, the focused `#moderation` example, and `#market?listing=<id>` detail continuity. None adds a sixth primary item. Stage 4 adds an in-memory student/staff preview session and guards member routes behind mock email/code verification; this is not secure authentication or durable account state.
 
 Shared UI primitives should handle buttons, forms, dialogs, cards, navigation, status messages, panels, and sheets. Feature components own interaction logic; local repository/data modules own fixture access. Avoid making the 3D canvas the owner of product state.
 
@@ -101,7 +101,7 @@ Stage 12 wraps the authenticated shell in `ActivitiesProvider`, with context acc
 
 Stage 13 adds `PlannerProvider` and `plannerStore.ts`. The provider validates and adds manual deadlines and toggles completion timestamps; `PlannerPage` owns drafts, inline errors, view selection, and status notices. Reminder offsets never schedule real notifications. Home selects the nearest incomplete deadline and handles an empty upcoming collection.
 
-Stage 14 adds `PollsProvider` and `pollStore.ts`. The provider derives vote totals/proportions and viewer vote/saved/comment view state from local collections. It enforces one unchangeable vote per example member and rejects votes for closed polls while preserving comments. `PollsPage` owns validated creation drafts, local image reading, preview/edit/publish, filters, deep-link focus, and notices. Poll results are shared with Home; sharing only presents a local in-community link.
+Stage 14 adds `PollsProvider` and `pollStore.ts`. The provider derives vote totals/proportions and viewer vote/saved/comment view state from local collections. It enforces one unchangeable vote per example member and rejects votes for closed polls while preserving comments. `PollsPage` owns browsing, detail, and creation screens with validated drafts, local image reading, preview/edit/publish, filters, deep-link focus, and notices. `PollWindow` hosts those screens in a centered native dialog and keeps them mounted while minimized within Market. The first Market launch in the loaded prototype offers a skippable countdown. The proposal card derives its border from total votes and the immutable goal. Poll results are shared with Home; sharing only presents a local in-community link.
 
 Stage 15 adds `TrustProvider` and `trustStore.ts` between Marketplace and Messaging. It owns structured private reports, blocked member IDs, review outcomes, and appeals. `ReportForm` supplies target/reason/details context and focus management from profiles, listings, polls/comments, and conversations. `ProfilePage` derives live listings, saved content, poll activity, completed transactions, and ratings from existing providers plus two-sided fixture records. `ModerationPage` records outcomes and coordinates local listing/poll moderation status; it is not an authorised portal. Messaging consumes shared blocked IDs to disable only local composition/coordination.
 

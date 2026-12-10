@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { xecPollData } from '../../data/xec/polls'
-import type { BuyOrSkipPoll, NewPollInput, PollChoice } from '../../types/poll'
+import type { DecisionPoll, NewPollInput, PollChoice } from '../../types/poll'
 import { getPollTotals, isPollClosed } from './pollRules'
 import { PollsContext } from './pollStore'
 
@@ -13,7 +13,7 @@ export function PollsProvider({ children }: { children: ReactNode }) {
 
   const createPoll = (input: NewPollInput) => {
     const timestamp = new Date().toISOString()
-    const poll: BuyOrSkipPoll = {
+    const poll: DecisionPoll = {
       id: `xec-poll-${crypto.randomUUID()}`,
       organisationId: 'xec',
       creatorId: 'xec-member-alex',
@@ -23,10 +23,13 @@ export function PollsProvider({ children }: { children: ReactNode }) {
       itemTitle: input.itemTitle.trim(),
       imageAsset: input.imageAsset,
       imageAlt: input.imageAsset ? input.imageAlt?.trim() : undefined,
+      kind: input.kind,
+      voteGoal: input.voteGoal,
       price: input.price,
+      description: input.description?.trim(),
       currency: 'CNY',
       explanation: input.explanation.trim(),
-      options: ['buy', 'skip'],
+      options: ['yes', 'no'],
       closesAt: new Date(input.closesAt).toISOString(),
       status: 'open',
       moderationStatus: 'visible',
@@ -40,7 +43,7 @@ export function PollsProvider({ children }: { children: ReactNode }) {
     if (!poll || isPollClosed(poll) || votes.some((vote) => vote.pollId === pollId && vote.memberId === 'xec-member-alex')) {
       return false
     }
-    setVotes((current) => [...current, {
+    setVotes((current) => current.some((vote) => vote.pollId === pollId && vote.memberId === 'xec-member-alex') ? current : [...current, {
       id: `${pollId}-vote-${crypto.randomUUID()}`,
       organisationId: 'xec',
       pollId,
@@ -79,7 +82,7 @@ export function PollsProvider({ children }: { children: ReactNode }) {
 
   const setModerationStatus = (
     pollId: string,
-    moderationStatus: BuyOrSkipPoll['moderationStatus'],
+    moderationStatus: DecisionPoll['moderationStatus'],
   ) => {
     setPolls((current) => current.map((poll) => poll.id === pollId ? {
       ...poll,

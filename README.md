@@ -15,7 +15,7 @@ A future version could support universities, companies, residential communities,
 - Public welcome and clearly labelled mock XJTLU email verification, without passwords.
 - A personalised Home overview of activities, listings, polls, deadlines, announcements, and campus information.
 - A student marketplace for items, requests, tutoring, and original learning resources.
-- “Buy or Skip?” community purchase polls with votes and comments.
+- “Should I?” community decision polls with votes and comments.
 - In-app example messaging and simulated transaction coordination.
 - A distinctive, semi-realistic interactive 3D XEC campus map.
 - Approved public pickup/drop-off points, without exposing private locations.

@@ -42,7 +42,7 @@ function App() {
       : route === 'planner'
         ? 'Planner'
         : route === 'polls'
-          ? 'Buy or Skip?'
+          ? 'Should I?'
           : route === 'moderation'
             ? 'Moderation example'
             : null

@@ -132,21 +132,21 @@ These flows define the intended demonstration paths. All accounts, codes, messag
 
 **Expected outcome:** Local upcoming/completed states update. No official module data or real notification is claimed.
 
-## 10. Create and vote on a Buy or Skip? poll
+## 10. Create and vote on a Should I? poll
 
-**Precondition:** A member opens the poll area from Home or its feature view.
+**Precondition:** A member opens **Should I?** from Market, selects the featured poll on Home, or follows a local poll link.
 
 **Create:**
 
-1. Choose Create poll and enter item title, optional image, price, short explanation, and closing time.
-2. Confirm the fixed Buy and Skip options and preview the poll.
+1. Choose **Ask a question**. Enter the question, reason, total-vote goal, and closing time. Select an item or activity and add a description, image, or price if relevant.
+2. Confirm the fixed Yes and No options and preview the poll.
 3. Publish to local community example data.
 
 **Vote and discuss:**
 
-1. Open a current poll and choose Buy or Skip.
-2. See a confirmation, animated or immediate count update, and a clear textual result proportion.
-3. Open comments beneath the poll; read or add a local example comment.
+1. Scroll through the card backs to see Yes votes, No votes and progress toward each goal. Swipe or use **Flip card** to reveal a proposal and vote Yes or No on the board.
+2. See a confirmation, updated count, and a clear textual result. Either vote can advance the card’s border tier.
+3. Choose **Comments and options** on a board card to read or add a local example comment.
 4. Save the poll or use the simulated in-community share action.
 5. After closing, view results without being able to add a vote.
 

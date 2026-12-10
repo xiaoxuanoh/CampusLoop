@@ -238,14 +238,17 @@ A declaration is not a production copyright-verification guarantee. Prohibited s
 ## 11. Buy-or-Skip poll
 
 ```ts
-interface BuyOrSkipPoll extends OrganisationEntity {
+interface DecisionPoll extends OrganisationEntity {
   creatorId: ID;
   itemTitle: string;
+  kind: "get" | "do";
+  voteGoal: number;
+  description?: string;
   imageAsset?: string;
   price?: number;
   currency?: string;
   explanation: string;
-  options: ["buy", "skip"];
+  options: ["yes", "no"];
   closesAt: ISODateTime;
   status: "open" | "closed";
   savedByMemberIds: ID[];
@@ -253,7 +256,7 @@ interface BuyOrSkipPoll extends OrganisationEntity {
 }
 ```
 
-Vote totals should be derived from votes rather than separately trusted counters.
+Votes determine both the Yes/No split and participation toward the total-vote goal. The goal stays fixed after publishing. Border tiers start at 20%, 40%, 60%, 80%, and 90% of the goal. Reaching the goal leaves voting open until the closing time.
 
 ## 12. Poll vote
 
@@ -261,7 +264,7 @@ Vote totals should be derived from votes rather than separately trusted counters
 interface PollVote extends OrganisationEntity {
   pollId: ID;
   memberId: ID;
-  choice: "buy" | "skip";
+  choice: "yes" | "no";
   votedAt: ISODateTime;
 }
 ```
@@ -283,7 +286,7 @@ interface Comment extends OrganisationEntity {
 
 The initial prompt requires poll comments; other comment targets should not be added without scope review.
 
-**Stage 14 implementation note:** `src/data/xec/polls.ts` provides three organisation-scoped examples with separate vote and visible-comment collections. `PollsProvider` owns local polls, votes, comments, and saved poll IDs. Totals and rounded proportions derive from votes; the local member may vote once and cannot change that vote. Closing is derived from both status and closing time, so closed polls reject votes but retain results and comments. Creation validates required positive-CNY/future-closing fields and optional image alt text, then requires an explicit preview/edit/publish step. PNG/JPEG/WebP images up to 2 MB become local data URLs. State resets on refresh; the share action only exposes a local `#polls?poll=<id>` link and has no external effect.
+**Stage 14 implementation note:** `src/data/xec/polls.ts` provides four organisation-scoped examples with separate vote and visible-comment collections. `PollsProvider` owns local polls, votes, comments, and saved poll IDs. Totals and rounded proportions derive from votes; the local member may vote once and cannot change that vote. Closing is derived from both status and closing time, so closed polls reject votes but retain results and comments. Creation validates a positive whole-number total-vote goal, future closing time, and optional CNY price and image alt text, then requires an explicit preview/edit/publish step. PNG/JPEG/WebP images up to 2 MB become local data URLs. State resets on refresh; the share action only exposes a local `#polls?poll=<id>` link and has no external effect.
 
 ## 14. Conversation
 

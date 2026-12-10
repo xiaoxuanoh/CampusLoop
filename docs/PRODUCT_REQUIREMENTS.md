@@ -72,9 +72,9 @@ Global acceptance conditions:
 
 **PR-25 Reporting:** Users must be able to report concerning tutoring/resource content through the common reporting flow.
 
-## 7. Function 4 — Buy or Skip? community polls
+## 7. Function 4 — Should I? community polls
 
-**PR-26 Creation:** A member must be able to create a poll with item title, optional image, price, short explanation, Buy and Skip choices, and a closing time.
+**PR-26 Creation:** A member must be able to create an item or activity poll with a question, reason, total-vote goal, Yes and No choices, and a closing time. Description, image, and price are optional.
 
 **PR-27 Participation:** Members must be able to vote, see vote totals and result proportions, read/add example community comments, save a poll, and use an in-community share action.
 
@@ -83,6 +83,10 @@ Global acceptance conditions:
 **PR-29 Accessible motion:** Animations must respect reduced-motion preferences; results and confirmation must remain understandable without animation or colour.
 
 **PR-30 Closing:** Closed polls must clearly display their state and prevent additional votes while preserving results and comments.
+
+**PR-30a Entry and layout:** Market’s violet launcher opens a centered popup. Its breathing glow continues after the popup is closed and becomes static with reduced motion. The first launch offers a skippable countdown, while Home opens its featured poll directly and existing shared links remain valid. Creation is a separate view. Minimizing keeps the open state within Market.
+
+**PR-30b Decision cards:** The board starts with the participation side of each fixed-size card in a single scrollable column. Swiping, pointer or trackpad gestures, or a keyboard-operable button reveal the proposal and its Yes and No controls in place. The border reflects total Yes and No votes divided by the poster’s fixed goal, independently of the vote split.
 
 ## 8. Function 5 — In-app messaging
 

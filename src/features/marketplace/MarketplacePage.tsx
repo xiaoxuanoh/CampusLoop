@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { MarketplaceListing } from '../../types/marketplace'
 import { marketplaceCategories } from '../../types/marketplace'
+import { PollWindow } from '../polls/PollWindow'
 import { ListingCard } from './ListingCard'
 import { ListingDetail } from './ListingDetail'
 import { ListingForm } from './ListingForm'
@@ -22,12 +23,77 @@ function initialView(): View {
   return listingId ? { name: 'detail', listingId } : { name: 'browse' }
 }
 
+function requestedMarketPoll() {
+  const [page, query] = window.location.hash.slice(1).split('?')
+  return page === 'market' ? new URLSearchParams(query).get('poll') : null
+}
+
+type PollWindowState = { minimized: boolean; pollId: string | null; intro: boolean }
+
+let hasPlayedPollIntro = false
+
 export function MarketplacePage() {
+  const [pollWindow, setPollWindow] = useState<PollWindowState | null>(() => {
+    const pollId = requestedMarketPoll()
+    return pollId ? { minimized: false, pollId, intro: false } : null
+  })
+
+  useEffect(() => {
+    const syncFeaturedPoll = () => {
+      const pollId = requestedMarketPoll()
+      setPollWindow(pollId ? { minimized: false, pollId, intro: false } : null)
+    }
+    window.addEventListener('hashchange', syncFeaturedPoll)
+    return () => window.removeEventListener('hashchange', syncFeaturedPoll)
+  }, [])
+
+  const openPolls = () => {
+    if (pollWindow) {
+      setPollWindow({ ...pollWindow, minimized: false })
+      return
+    }
+    const intro = !hasPlayedPollIntro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    hasPlayedPollIntro = true
+    setPollWindow({ minimized: false, pollId: null, intro })
+  }
+
+  return (
+    <>
+      <MarketplaceContent onOpenPolls={openPolls} />
+      {pollWindow && (
+        <PollWindow
+          key={pollWindow.pollId}
+          open={!pollWindow.minimized}
+          initialPollId={pollWindow.pollId}
+          playIntro={pollWindow.intro}
+          onMinimize={() => {
+            setPollWindow({ ...pollWindow, minimized: true })
+            requestAnimationFrame(() => document.getElementById('should-i-resume')?.focus())
+          }}
+          onClose={() => {
+            setPollWindow(null)
+            if (requestedMarketPoll()) window.history.replaceState(null, '', '#market')
+            requestAnimationFrame(() =>
+              (document.getElementById('should-i-launcher') ?? document.getElementById('main-content'))?.focus())
+          }}
+        />
+      )}
+      {pollWindow?.minimized && (
+        <button id="should-i-resume" className="primary-action should-i-resume" type="button" onClick={openPolls}>
+          Resume Should I?
+        </button>
+      )}
+    </>
+  )
+}
+
+function MarketplaceContent({ onOpenPolls }: { onOpenPolls: () => void }) {
   const { listings } = useMarketplace()
   const [view, setView] = useState<View>(initialView)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('all')
   const [savedOnly, setSavedOnly] = useState(false)
+  const [requestsOnly, setRequestsOnly] = useState(false)
   const { savedIds } = useMarketplace()
 
   useEffect(() => {
@@ -74,13 +140,15 @@ export function MarketplacePage() {
         .includes(query)
     const matchesCategory = category === 'all' || listing.category === category
     const matchesSaved = !savedOnly || savedIds.has(listing.id)
-    return matchesQuery && matchesCategory && matchesSaved && listing.status === 'active' && listing.moderationStatus !== 'removed'
+    const matchesRequest = !requestsOnly || listing.kind === 'request'
+    return matchesQuery && matchesCategory && matchesSaved && matchesRequest && listing.status === 'active' && listing.moderationStatus !== 'removed'
   })
 
   const resetFilters = () => {
     setSearch('')
     setCategory('all')
     setSavedOnly(false)
+    setRequestsOnly(false)
   }
 
   return (
@@ -94,9 +162,17 @@ export function MarketplacePage() {
             resources. No real payments are processed.
           </p>
         </div>
-        <button className="primary-action" type="button" onClick={() => setView({ name: 'create' })}>
-          Create a post
-        </button>
+        <div className="market-heading__actions">
+          <button id="should-i-launcher" className="secondary-action" type="button" aria-haspopup="dialog" onClick={onOpenPolls}>
+            Should I?
+          </button>
+          <button className="secondary-action" type="button" aria-pressed={requestsOnly} onClick={() => setRequestsOnly(!requestsOnly)}>
+            Requests
+          </button>
+          <button className="primary-action" type="button" onClick={() => setView({ name: 'create' })}>
+            Post
+          </button>
+        </div>
       </header>
 
       <section className="market-rules" aria-label="Marketplace rules summary">
@@ -143,7 +219,7 @@ export function MarketplacePage() {
       </section>
 
       <div className="market-results-heading">
-        <h2>Community posts</h2>
+        <h2>{requestsOnly ? 'Item requests' : 'Community posts'}</h2>
         <p role="status">
           {filteredListings.length} {filteredListings.length === 1 ? 'post' : 'posts'}
         </p>

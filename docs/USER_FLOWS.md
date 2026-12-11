@@ -108,7 +108,7 @@ These flows define the intended demonstration paths. All accounts, codes, messag
 
 **Precondition:** Example activities are available on Home or Campus.
 
-1. Open an activity card or browse/filter the activity collection.
+1. Open an activity card or browse/filter the activity collection. Home’s Register shortcut opens and focuses the featured activity.
 2. Review name, date/time, location, language, organiser, and availability where provided.
 3. Choose the location link to select that place on Campus.
 4. Choose Register to simulate registration and/or Reminder to update local reminder state.

@@ -30,7 +30,7 @@ Global acceptance conditions:
 
 **PR-07 Mobile navigation:** Those five destinations must appear in a mobile bottom navigation bar, with the current destination identifiable by more than colour alone.
 
-**PR-08 Laptop navigation:** Laptop layouts must use a suitable top or side navigation while retaining the same information architecture.
+**PR-08 Laptop navigation:** The five primary destinations remain visible in a sticky top navigation bar while the branding row scrolls away.
 
 **PR-09 Roles:** The model must distinguish community member, moderator, and organisation administrator. The pilot must demonstrate member interactions and only a small moderation example; full administration is excluded.
 
@@ -174,7 +174,7 @@ Global acceptance conditions:
 
 **PR-66 Tracking:** Members must be able to view upcoming deadlines and mark work complete/incomplete using local state.
 
-**PR-67 Home reminder:** An upcoming deadline must be surfaced on Home without exposing private planner content publicly.
+**PR-67 Home coursework:** Home shows up to three upcoming incomplete manual deadlines, soonest first, with each title, module, and due date/time. It links to the full planner and separately to the official [Learning Mall Core portal](https://core.xjtlu.edu.cn/). The portal link does not import or submit coursework.
 
 **PR-68 Integration boundary:** No Learning Mall or official module-data connection is permitted. Optional sharing with classmates is a future possibility, not a required pilot feature.
 

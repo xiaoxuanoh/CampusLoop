@@ -1332,3 +1332,18 @@ Owner re-review of the rebuilt map (hard-refresh http://localhost:4173/); then u
 - Changed the Market launcher to a violet gradient and made its breathing glow continuous, including after a visit to the cards. Reduced motion keeps a static violet launcher.
 - Matched the readiness prompt, countdown and skip control to the violet and lilac card palette. Verified all intro stages, close and reopen, and the glow continuing beyond its previous cutoff in isolated Chrome at laptop and phone widths. Captured before-and-after screenshots.
 - Reduced-motion behavior, campus pan and zoom, Building D details, lint, build, and whitespace checks passed. The known scene chunk warning remains.
+
+## 2026-12-11 — Cloudflare Pages setup check
+
+- Confirmed `main` is synchronized with `origin/main` at `cf5eb12`. The Vite build command is `npm run build`, the output is `dist`, and `.nvmrc` pins Node 25.9.0.
+- Reviewed Cloudflare Pages Git integration and Access settings for teammate testing. The browser dashboard was unavailable in this session, so the GitHub connection and deployment remain pending.
+
+## 2026-12-11 — Home coursework timeline preview
+
+- Replaced the single Home reminder with up to three upcoming incomplete deadlines from the manual planner. Each row shows the title, module, and due date and time. Added the official Learning Mall Core portal as a separate external shortcut.
+- Captured before-and-after views at 1440 px and 390 px. Browser checks passed for adding and completing deadlines, sorting and limiting rows, the empty state, and map pan, zoom, and Building D details. Lint, build, and whitespace checks passed. The known map chunk warning remains.
+
+## 2026-12-11 — Remaining teammate feedback
+
+- Made desktop navigation sticky as the branding row scrolls away and kept the mobile bottom bar. Added a Home shortcut to the featured workshop’s existing prototype registration controls and underlined the return-to-listing action in Messages.
+- Verified all five tabs remain accessible while scrolling, exercised registration and cancellation from Home and the message-to-listing flow at 1440 px and 390 px, and repeated the coursework and campus checks. Lint, build, and whitespace checks passed.

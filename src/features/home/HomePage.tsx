@@ -2,7 +2,6 @@ import { xecHomeData } from '../../data/xec/home'
 import { formatActivityAvailability } from '../activities/activityFormat'
 import { useActivities } from '../activities/activityStore'
 import { CampusOverview } from '../campus/CampusOverview'
-import { formatReminder } from '../planner/plannerFormat'
 import { usePlanner } from '../planner/plannerStore'
 import { usePolls } from '../polls/pollStore'
 
@@ -37,9 +36,11 @@ export function HomePage() {
   const { activities } = useActivities()
   const activity = activities.find((item) => item.id === 'xec-activity-first-aid') ?? activities[0]
   const { deadlines } = usePlanner()
-  const deadline = deadlines
-    .filter((item) => !item.completedAt)
-    .sort((first, second) => first.dueAt.localeCompare(second.dueAt))[0]
+  const now = new Date().toISOString()
+  const upcomingDeadlines = deadlines
+    .filter((item) => !item.completedAt && item.dueAt >= now)
+    .sort((first, second) => first.dueAt.localeCompare(second.dueAt))
+    .slice(0, 3)
   const { polls } = usePolls()
   const poll = polls.find((item) => item.id === 'xec-poll-wireless-keyboard' && item.moderationStatus !== 'removed')
     ?? polls.find((item) => item.moderationStatus !== 'removed')
@@ -101,31 +102,48 @@ export function HomePage() {
           <p className="card-note">
             {activity.organiserName} · {formatActivityAvailability(activity)}
             {activity.hasReminder ? ' · Prototype reminder set' : ''}
+            {activity.isRegistered ? ' · Registered in this preview' : ''}
           </p>
           <div className="activity-card__links">
+            {activity.status === 'upcoming' && (
+              <a className="primary-action" href={`#activities?activity=${activity.id}`}>
+                {activity.isRegistered ? 'Manage registration' : 'Register (prototype)'}
+              </a>
+            )}
             <a href={`#campus?location=${activity.buildingId}`}>View location on Campus</a>
-            <a href={`#activities?activity=${activity.id}`}>Browse all activities</a>
+            <a href="#activities">Browse all activities</a>
           </div>
         </section>
 
         <section className="dashboard-card deadline-card" aria-labelledby="deadline-title">
-          <p className="card-kicker">Coursework reminder</p>
-          {deadline ? (
-            <>
-              <h2 id="deadline-title">{deadline.title}</h2>
-              <p className="deadline-card__module">{deadline.moduleText}</p>
-              <p className="deadline-card__due">
-                Due {dateTimeFormatter.format(new Date(deadline.dueAt))}
-              </p>
-              <p className="card-note">Manual local entry · {formatReminder(deadline.reminder)}</p>
-            </>
+          <h2 id="deadline-title">Upcoming coursework</h2>
+          <p className="card-note">Manual planner entries</p>
+          {upcomingDeadlines.length > 0 ? (
+            <ol className="deadline-card__list" role="list">
+              {upcomingDeadlines.map((deadline) => (
+                <li key={deadline.id}>
+                  <strong>{deadline.title}</strong>
+                  <span>{deadline.moduleText}</span>
+                  <time dateTime={deadline.dueAt}>
+                    Due {dateTimeFormatter.format(new Date(deadline.dueAt))}
+                  </time>
+                </li>
+              ))}
+            </ol>
           ) : (
-            <>
-              <h2 id="deadline-title">No upcoming deadlines</h2>
-              <p className="card-note">Add a manual deadline in your local planner.</p>
-            </>
+            <p className="card-note">No upcoming deadlines. Add one in your planner.</p>
           )}
-          <a href="#planner">Open coursework planner</a>
+          <div className="deadline-card__links">
+            <a href="#planner">View all in planner</a>
+            <a
+              href="https://core.xjtlu.edu.cn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Learning Mall Core (opens in a new tab)"
+            >
+              Open Learning Mall Core <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </section>
 
         <section className="dashboard-card poll-card" aria-labelledby="poll-title">

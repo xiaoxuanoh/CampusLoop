@@ -1347,3 +1347,19 @@ Owner re-review of the rebuilt map (hard-refresh http://localhost:4173/); then u
 
 - Made desktop navigation sticky as the branding row scrolls away and kept the mobile bottom bar. Added a Home shortcut to the featured workshop’s existing prototype registration controls and underlined the return-to-listing action in Messages.
 - Verified all five tabs remain accessible while scrolling, exercised registration and cancellation from Home and the message-to-listing flow at 1440 px and 390 px, and repeated the coursework and campus checks. Lint, build, and whitespace checks passed.
+
+## 2026-12-12 — Planner calendar review pass
+
+- Made the existing Home planner link open a month calendar. The grid shows deadline titles on wider screens and markers on phones. Date selection opens the day’s agenda with the same completion controls as List. Added month navigation, a Today action, and arrow-key date selection.
+- Kept manual entry and the upcoming/completed list. A saved deadline selects its scheduled day in the calendar. The navigation redesign and editable Home are later review passes.
+- Captured the previous and updated planner at 1440 px and 390 px. Chrome verified month navigation, keyboard selection, creating a deadline in a future month, completion shared across views, and campus pan, zoom, and Building D details. Lint, build, and whitespace checks passed. The known map chunk warning remains.
+
+## 2026-12-12 — Grouped navigation and editable Home
+
+- Renamed the Campus navigation label to Explore and retained the `#campus` route. Added desktop disclosures and mobile shortcuts for Home, Market, Explore, and Profile. Planner can be reached from Home navigation independently of the coursework card.
+- Added an Edit Home panel with a live preview, reorder and visibility controls, Save, Cancel, and Restore defaults. The map and community notice stay visible. Saved layout preferences apply to the current browser.
+- Captured laptop and mobile before-and-after views. Chrome checked hover, keyboard disclosure, the new links, Home customization and persistence, the planner calendar, and the campus map’s pan, zoom, and Building D details. Lint, build, and whitespace checks passed. The known scene chunk warning remains.
+
+## 2026-12-12 — Shared dropdown tab highlight
+
+- Moved the hover and expanded backgrounds to the whole navigation tab so the label and chevron are highlighted together. Chrome checked all four dropdown tabs, keyboard and mobile navigation, and campus map interactions. Lint and build passed.

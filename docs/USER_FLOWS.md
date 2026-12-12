@@ -120,12 +120,13 @@ These flows define the intended demonstration paths. All accounts, codes, messag
 
 ## 9. Add a coursework deadline
 
-**Precondition:** A member opens the planner from Home or its designated feature view.
+**Precondition:** A member opens the planner from Home navigation or the upcoming coursework card.
 
 1. Choose Add deadline.
 2. Enter coursework title, module, due date/time, and prototype reminder preference.
 3. Review that data is manual and not imported from Learning Mall.
-4. Save and see the deadline in upcoming work and, when relevant, Home.
+4. Save and see the deadline on its calendar date, in the upcoming list and, when relevant, Home.
+5. Select a day in Calendar or switch to List to review deadlines and change completion status.
 5. Mark it complete; optionally reopen it if the interface supports correction.
 
 **Alternates:** Invalid/past dates or missing module/title produce accessible validation; cancelling does not create a deadline.

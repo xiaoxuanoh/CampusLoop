@@ -23,10 +23,9 @@ const joinedFormatter = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
 })
 
-function requestedMemberId() {
+function profileOptions() {
   const [page, query] = window.location.hash.slice(1).split('?')
-  if (page !== 'profile') return null
-  return new URLSearchParams(query ?? '').get('member')
+  return new URLSearchParams(page === 'profile' ? query : undefined)
 }
 
 type ProfilePageProps = {
@@ -45,7 +44,8 @@ export function ProfilePage({ memberType }: ProfilePageProps) {
     blockedMemberIds,
     toggleBlockedMember,
   } = useTrust()
-  const [selectedMemberId, setSelectedMemberId] = useState(requestedMemberId)
+  const [options, setOptions] = useState(profileOptions)
+  const selectedMemberId = options.get('member')
   const [actionNotice, setActionNotice] = useState('')
   const member = members.find((item) => item.id === selectedMemberId) ?? members[0]
   const ownProfile = member.id === 'xec-member-alex'
@@ -53,7 +53,7 @@ export function ProfilePage({ memberType }: ProfilePageProps) {
 
   useEffect(() => {
     const handleHashChange = () => {
-      setSelectedMemberId(requestedMemberId())
+      setOptions(profileOptions())
       setActionNotice('')
     }
     window.addEventListener('hashchange', handleHashChange)
@@ -61,9 +61,12 @@ export function ProfilePage({ memberType }: ProfilePageProps) {
   }, [])
 
   useEffect(() => {
-    const frame = requestAnimationFrame(() => document.getElementById('profile-member-title')?.focus())
+    const section = options.get('section')
+    const target = section === 'saved' && ownProfile ? 'profile-saved-title'
+      : section === 'exchanges' ? 'profile-exchanges-title' : 'profile-member-title'
+    const frame = requestAnimationFrame(() => document.getElementById(target)?.focus())
     return () => cancelAnimationFrame(frame)
-  }, [member.id])
+  }, [options, ownProfile])
 
   const memberName = (memberId: string) => members.find((item) => item.id === memberId)?.displayName ?? 'Example member'
   const memberListings = listings.filter((listing) => listing.authorId === member.id)
@@ -214,7 +217,7 @@ export function ProfilePage({ memberType }: ProfilePageProps) {
         </section>
 
         <section className="profile-panel" aria-labelledby="profile-exchanges-title">
-          <h2 id="profile-exchanges-title">Completed exchanges</h2>
+          <h2 id="profile-exchanges-title" tabIndex={-1}>Completed exchanges</h2>
           {memberExchanges.length ? (
             <ul className="profile-list">
               {memberExchanges.map((exchange) => {
@@ -287,7 +290,7 @@ export function ProfilePage({ memberType }: ProfilePageProps) {
 
         {ownProfile && (
           <section className="profile-panel" aria-labelledby="profile-saved-title">
-            <h2 id="profile-saved-title">Saved content</h2>
+            <h2 id="profile-saved-title" tabIndex={-1}>Saved content</h2>
             <h3>Listings</h3>
             {savedListings.length ? (
               <ul className="profile-list">

@@ -9,11 +9,11 @@ import { PollsPage } from '../features/polls/PollsPage'
 import { ModerationPage } from '../features/profile/ModerationPage'
 import { ProfilePage } from '../features/profile/ProfilePage'
 import type { MemberType } from '../types/member'
-import { navigationItems } from './navigation'
-import type { PageId } from './navigation'
+import { MobileSectionLinks, PrimaryNavigation } from './PrimaryNavigation'
+import type { MemberPage } from './navigation'
 
 type AppShellProps = {
-  activePage: PageId | 'activities' | 'planner' | 'polls' | 'moderation'
+  activePage: MemberPage
   memberType: MemberType
   onExit: () => void
 }
@@ -41,22 +41,10 @@ export function AppShell({ activePage, memberType, onExit }: AppShellProps) {
         </div>
       </header>
 
-      <nav className="primary-nav" aria-label="Primary navigation">
-        <ul>
-          {navigationItems.map((item) => (
-            <li key={item.id}>
-              <a
-                href={`#${item.id}`}
-                aria-current={item.id === activePage ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <PrimaryNavigation page={activePage} />
 
       <main className={`page-content ${activePage === 'campus' ? 'page-content--campus' : ''}`} id="main-content" tabIndex={-1}>
+        <MobileSectionLinks page={activePage} />
         {activePage === 'home' && <HomePage />}
         {activePage === 'market' && <MarketplacePage />}
         {activePage === 'messages' && <MessagesPage />}

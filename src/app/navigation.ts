@@ -17,7 +17,7 @@ export const navigationItems = [
   },
   {
     id: 'campus',
-    label: 'Campus',
+    label: 'Explore',
     title: 'Explore XEC',
     description:
       'The interactive campus map will help members discover buildings, activities, and public pickup points.',
@@ -42,6 +42,45 @@ export const navigationItems = [
 ] as const
 
 export type PageId = (typeof navigationItems)[number]['id']
+export type MemberPage = PageId | 'activities' | 'planner' | 'polls' | 'moderation'
+
+type SectionLink = { label: string; href: string }
+
+export const sectionLinks: Record<PageId, SectionLink[]> = {
+  home: [
+    { label: 'Dashboard', href: '#home' },
+    { label: 'Planner', href: '#planner' },
+  ],
+  market: [
+    { label: 'Browse listings', href: '#market?show=browse' },
+    { label: 'Requests', href: '#market?show=requests' },
+    { label: 'Tutoring', href: '#market?show=tutoring' },
+    { label: 'Post', href: '#market?show=post' },
+    { label: 'Should I?', href: '#market?show=polls' },
+  ],
+  campus: [
+    { label: 'Map', href: '#campus' },
+    { label: 'Activities', href: '#activities' },
+    { label: 'Pickup points', href: '#campus?mode=pickup' },
+  ],
+  messages: [],
+  profile: [
+    { label: 'Your profile', href: '#profile' },
+    { label: 'Saved items', href: '#profile?section=saved' },
+    { label: 'Exchange history', href: '#profile?section=exchanges' },
+  ],
+}
+
+const relatedSections: Record<Exclude<MemberPage, PageId>, PageId> = {
+  planner: 'home',
+  activities: 'campus',
+  polls: 'market',
+  moderation: 'profile',
+}
+
+export function primarySection(page: MemberPage): PageId {
+  return isPageId(page) ? page : relatedSections[page]
+}
 
 export function isPageId(value: string): value is PageId {
   return navigationItems.some((item) => item.id === value)

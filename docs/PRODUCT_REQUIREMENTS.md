@@ -26,11 +26,11 @@ Global acceptance conditions:
 
 ## 3. Application structure and roles
 
-**PR-06 Primary areas:** The authenticated product must provide Home, Market, Campus, Messages, and Profile.
+**PR-06 Primary areas:** The authenticated product must provide Home, Market, Explore, Messages, and Profile. Explore contains the pilot’s campus map, activities, and pickup points.
 
-**PR-07 Mobile navigation:** Those five destinations must appear in a mobile bottom navigation bar, with the current destination identifiable by more than colour alone.
+**PR-07 Mobile navigation:** Those five destinations must appear in a mobile bottom navigation bar, with the current destination identifiable by more than colour alone. Section shortcuts appear above the current page content.
 
-**PR-08 Laptop navigation:** The five primary destinations remain visible in a sticky top navigation bar while the branding row scrolls away.
+**PR-08 Laptop navigation:** The five primary destinations remain visible in a sticky top navigation bar while the branding row scrolls away. Hover and keyboard-operable disclosure buttons reveal section shortcuts.
 
 **PR-09 Roles:** The model must distinguish community member, moderator, and organisation administrator. The pilot must demonstrate member interactions and only a small moderation example; full administration is excluded.
 
@@ -43,6 +43,8 @@ Global acceptance conditions:
 **PR-12 Content:** Home should compose a map preview or map-centred hero, at least one upcoming activity, recommended listings, a current Buy-or-Skip poll, a coursework reminder, nearby pickup/activity information, an important example announcement, and quick links to Market, Campus, and Messages. Content priority may be validated through user testing.
 
 **PR-13 Continuity:** Cards and quick links must lead to the relevant detail or feature state rather than being dead decorative elements.
+
+**Home layout preferences:** Members can reorder cards, hide optional cards, and restore the default layout. The map and community notice remain visible. Saved layout preferences persist in the browser, and Planner remains reachable through Home navigation.
 
 **PR-14 Activity without clutter:** Desktop must use available width deliberately; mobile must stack content with clear priorities and no horizontal overflow.
 
@@ -172,7 +174,7 @@ Global acceptance conditions:
 
 **PR-65 Manual deadlines:** Members must be able to add a coursework deadline, assign a module, set a due date, and configure a prototype reminder.
 
-**PR-66 Tracking:** Members must be able to view upcoming deadlines and mark work complete/incomplete using local state.
+**PR-66 Tracking:** The planner opens to a month calendar with deadline titles on wider screens and date markers on phones. Selecting a date shows its deadlines and completion controls. A list view retains the upcoming and completed filters. All views use the same local state.
 
 **PR-67 Home coursework:** Home shows up to three upcoming incomplete manual deadlines, soonest first, with each title, module, and due date/time. It links to the full planner and separately to the official [Learning Mall Core portal](https://core.xjtlu.edu.cn/). The portal link does not import or submit coursework.
 

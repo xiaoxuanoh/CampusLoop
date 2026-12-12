@@ -20,12 +20,19 @@ function requestedListingId() {
 
 function initialView(): View {
   const listingId = requestedListingId()
-  return listingId ? { name: 'detail', listingId } : { name: 'browse' }
+  if (listingId) return { name: 'detail', listingId }
+  return marketOptions().get('show') === 'post' ? { name: 'create' } : { name: 'browse' }
 }
 
-function requestedMarketPoll() {
+function marketOptions() {
   const [page, query] = window.location.hash.slice(1).split('?')
-  return page === 'market' ? new URLSearchParams(query).get('poll') : null
+  return new URLSearchParams(page === 'market' ? query : undefined)
+}
+
+function linkedPollWindow(): PollWindowState | null {
+  const options = marketOptions()
+  const pollId = options.get('poll')
+  return pollId || options.get('show') === 'polls' ? { minimized: false, pollId, intro: false } : null
 }
 
 type PollWindowState = { minimized: boolean; pollId: string | null; intro: boolean }
@@ -33,16 +40,10 @@ type PollWindowState = { minimized: boolean; pollId: string | null; intro: boole
 let hasPlayedPollIntro = false
 
 export function MarketplacePage() {
-  const [pollWindow, setPollWindow] = useState<PollWindowState | null>(() => {
-    const pollId = requestedMarketPoll()
-    return pollId ? { minimized: false, pollId, intro: false } : null
-  })
+  const [pollWindow, setPollWindow] = useState(linkedPollWindow)
 
   useEffect(() => {
-    const syncFeaturedPoll = () => {
-      const pollId = requestedMarketPoll()
-      setPollWindow(pollId ? { minimized: false, pollId, intro: false } : null)
-    }
+    const syncFeaturedPoll = () => setPollWindow(linkedPollWindow())
     window.addEventListener('hashchange', syncFeaturedPoll)
     return () => window.removeEventListener('hashchange', syncFeaturedPoll)
   }, [])
@@ -72,7 +73,7 @@ export function MarketplacePage() {
           }}
           onClose={() => {
             setPollWindow(null)
-            if (requestedMarketPoll()) window.history.replaceState(null, '', '#market')
+            if (linkedPollWindow()) window.history.replaceState(null, '', '#market')
             requestAnimationFrame(() =>
               (document.getElementById('should-i-launcher') ?? document.getElementById('main-content'))?.focus())
           }}
@@ -91,15 +92,20 @@ function MarketplaceContent({ onOpenPolls }: { onOpenPolls: () => void }) {
   const { listings } = useMarketplace()
   const [view, setView] = useState<View>(initialView)
   const [search, setSearch] = useState('')
-  const [category, setCategory] = useState('all')
+  const [category, setCategory] = useState(() => marketOptions().get('show') === 'tutoring' ? 'tutoring' : 'all')
   const [savedOnly, setSavedOnly] = useState(false)
-  const [requestsOnly, setRequestsOnly] = useState(false)
+  const [requestsOnly, setRequestsOnly] = useState(() => marketOptions().get('show') === 'requests')
   const { savedIds } = useMarketplace()
 
   useEffect(() => {
     const handleHashChange = () => {
-      const listingId = requestedListingId()
-      setView(listingId ? { name: 'detail', listingId } : { name: 'browse' })
+      setView(initialView())
+      if (requestedListingId()) return
+      const show = marketOptions().get('show')
+      setSearch('')
+      setSavedOnly(false)
+      setCategory(show === 'tutoring' ? 'tutoring' : 'all')
+      setRequestsOnly(show === 'requests')
     }
     window.addEventListener('hashchange', handleHashChange)
     return () => window.removeEventListener('hashchange', handleHashChange)
@@ -149,6 +155,14 @@ function MarketplaceContent({ onOpenPolls }: { onOpenPolls: () => void }) {
     setCategory('all')
     setSavedOnly(false)
     setRequestsOnly(false)
+    clearFilterLink()
+  }
+
+  const clearFilterLink = () => {
+    const show = marketOptions().get('show')
+    if (show === 'requests' || show === 'tutoring' || show === 'browse') {
+      window.history.replaceState(null, '', '#market')
+    }
   }
 
   return (
@@ -166,7 +180,10 @@ function MarketplaceContent({ onOpenPolls }: { onOpenPolls: () => void }) {
           <button id="should-i-launcher" className="secondary-action" type="button" aria-haspopup="dialog" onClick={onOpenPolls}>
             Should I?
           </button>
-          <button className="secondary-action" type="button" aria-pressed={requestsOnly} onClick={() => setRequestsOnly(!requestsOnly)}>
+          <button className="secondary-action" type="button" aria-pressed={requestsOnly} onClick={() => {
+            setRequestsOnly(!requestsOnly)
+            clearFilterLink()
+          }}>
             Requests
           </button>
           <button className="primary-action" type="button" onClick={() => setView({ name: 'create' })}>
@@ -200,7 +217,10 @@ function MarketplaceContent({ onOpenPolls }: { onOpenPolls: () => void }) {
           <select
             id="market-category"
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
+            onChange={(event) => {
+              setCategory(event.target.value)
+              clearFilterLink()
+            }}
           >
             <option value="all">All categories</option>
             {marketplaceCategories.map((item) => (

@@ -63,6 +63,19 @@ export function CampusPage() {
   )
 
   useEffect(() => {
+    const syncLocation = () => {
+      if (window.location.hash.split('?')[0] !== '#campus') return
+      const pickupId = readRequestedPickup()
+      setSelectedId(readRequestedLocation())
+      setSelectedPickupId(pickupId)
+      setPickupMode(queryParameters().get('mode') === 'pickup' || pickupId !== null)
+      setNavigationLocationId(null)
+    }
+    window.addEventListener('hashchange', syncLocation)
+    return () => window.removeEventListener('hashchange', syncLocation)
+  }, [])
+
+  useEffect(() => {
     document.body.style.cursor = hoveredId ? 'pointer' : ''
     return () => { document.body.style.cursor = '' }
   }, [hoveredId])

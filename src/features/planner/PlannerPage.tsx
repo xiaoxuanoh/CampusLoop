@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { NewDeadlineInput } from '../../types/planner'
+import type { CourseworkDeadline, NewDeadlineInput } from '../../types/planner'
 import { DeadlineCard } from './DeadlineCard'
+import { PlannerCalendar } from './PlannerCalendar'
 import { reminderOptions } from './plannerFormat'
 import { usePlanner } from './plannerStore'
 import { validateDeadline } from './plannerValidation'
@@ -25,6 +26,9 @@ export function PlannerPage() {
   const [form, setForm] = useState<NewDeadlineInput>({ ...emptyForm })
   const [errors, setErrors] = useState<DeadlineErrors>({})
   const [view, setView] = useState<'upcoming' | 'completed'>('upcoming')
+  const [layout, setLayout] = useState<'calendar' | 'list'>('calendar')
+  const [selectedDay, setSelectedDay] = useState(() => new Date())
+  const [formOpen, setFormOpen] = useState(false)
   const [notice, setNotice] = useState('')
   const upcoming = deadlines
     .filter((deadline) => !deadline.completedAt)
@@ -33,6 +37,15 @@ export function PlannerPage() {
     .filter((deadline) => deadline.completedAt)
     .sort((first, second) => second.completedAt?.localeCompare(first.completedAt ?? '') ?? 0)
   const visibleDeadlines = view === 'upcoming' ? upcoming : completed
+  const calendarDeadlines = [...upcoming, ...completed]
+    .sort((first, second) => first.dueAt.localeCompare(second.dueAt))
+
+  const handleToggleCompleted = (deadline: CourseworkDeadline) => {
+    toggleCompleted(deadline.id)
+    setNotice(deadline.completedAt
+      ? `Reopened “${deadline.title}” in this local planner.`
+      : `Marked “${deadline.title}” completed in this local planner.`)
+  }
 
   const updateField = (field: keyof NewDeadlineInput, value: string | number | null) => {
     setForm((current) => ({ ...current, [field]: value }))
@@ -61,6 +74,7 @@ export function PlannerPage() {
     setForm({ ...emptyForm })
     setErrors({})
     setView('upcoming')
+    setSelectedDay(new Date(deadline.dueAt))
     setNotice(`Added “${deadline.title}” to this local planner. No Learning Mall data or real notification was used.`)
   }
 
@@ -72,7 +86,21 @@ export function PlannerPage() {
           <h1>Plan your deadlines</h1>
           <p>Add example coursework, choose a prototype reminder, and track completion.</p>
         </div>
-        <a className="back-button" href="#home">Back to Home</a>
+        <div className="planner-page-actions">
+          <button
+            className="primary-action"
+            type="button"
+            aria-expanded={formOpen}
+            aria-controls="planner-new-deadline"
+            onClick={() => {
+              setFormOpen(!formOpen)
+              if (!formOpen) requestAnimationFrame(() => document.getElementById(fieldIds.title)?.focus())
+            }}
+          >
+            {formOpen ? 'Hide deadline form' : 'Add a deadline'}
+          </button>
+          <a className="back-button" href="#home">Back to Home</a>
+        </div>
       </header>
 
       <p className="activity-prototype-note">
@@ -82,8 +110,7 @@ export function PlannerPage() {
       </p>
 
       <div className="planner-layout">
-        <section className="planner-form-card" aria-labelledby="planner-form-title">
-          <p className="card-kicker">New coursework</p>
+        <section className="planner-form-card" id="planner-new-deadline" aria-labelledby="planner-form-title" hidden={!formOpen}>
           <h2 id="planner-form-title">Add a deadline</h2>
           <form className="planner-form" onSubmit={handleSubmit} noValidate>
             <div>
@@ -149,39 +176,37 @@ export function PlannerPage() {
 
         <section className="planner-deadlines" aria-labelledby="planner-list-title">
           <div className="planner-deadlines__heading">
-            <div>
-              <p className="card-kicker">Your local planner</p>
-              <h2 id="planner-list-title">Coursework deadlines</h2>
-            </div>
-            <div className="campus-view-switch" role="group" aria-label="Deadline completion view">
-              <button type="button" aria-pressed={view === 'upcoming'} onClick={() => setView('upcoming')}>
-                Upcoming ({upcoming.length})
-              </button>
-              <button type="button" aria-pressed={view === 'completed'} onClick={() => setView('completed')}>
-                Completed ({completed.length})
-              </button>
+            <h2 id="planner-list-title">Coursework deadlines</h2>
+            <div className="campus-view-switch" role="group" aria-label="Planner view">
+              <button type="button" aria-pressed={layout === 'calendar'} onClick={() => setLayout('calendar')}>Calendar</button>
+              <button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>List</button>
             </div>
           </div>
-          <p className="activity-action-status" role="status">{notice}</p>
-          {visibleDeadlines.length > 0 ? (
-            <div className="deadline-list">
-              {visibleDeadlines.map((deadline) => (
-                <DeadlineCard
-                  key={deadline.id}
-                  deadline={deadline}
-                  onToggle={() => {
-                    toggleCompleted(deadline.id)
-                    setNotice(deadline.completedAt
-                      ? `Reopened “${deadline.title}” in this local planner.`
-                      : `Marked “${deadline.title}” completed in this local planner.`)
-                  }}
-                />
-              ))}
-            </div>
+          <p className="planner-status" role="status">{notice}</p>
+          {layout === 'calendar' ? (
+            <PlannerCalendar deadlines={calendarDeadlines} selectedDay={selectedDay} onSelect={setSelectedDay} onToggle={handleToggleCompleted} />
           ) : (
-            <p className="planner-empty">
-              {view === 'upcoming' ? 'No upcoming deadlines. Add one using the form.' : 'No completed deadlines yet.'}
-            </p>
+            <div className="planner-list-view">
+              <div className="campus-view-switch" role="group" aria-label="Deadline completion view">
+                <button type="button" aria-pressed={view === 'upcoming'} onClick={() => setView('upcoming')}>
+                  Upcoming ({upcoming.length})
+                </button>
+                <button type="button" aria-pressed={view === 'completed'} onClick={() => setView('completed')}>
+                  Completed ({completed.length})
+                </button>
+              </div>
+              {visibleDeadlines.length > 0 ? (
+                <div className="deadline-list">
+                  {visibleDeadlines.map((deadline) => (
+                    <DeadlineCard key={deadline.id} deadline={deadline} onToggle={() => handleToggleCompleted(deadline)} />
+                  ))}
+                </div>
+              ) : (
+                <p className="planner-empty">
+                  {view === 'upcoming' ? 'No upcoming deadlines.' : 'No completed deadlines yet.'}
+                </p>
+              )}
+            </div>
           )}
         </section>
       </div>
